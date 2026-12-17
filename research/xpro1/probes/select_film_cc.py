@@ -1,0 +1,10 @@
+# select film position 3 in the 14-entry FILM SIMULATION list, back to shooting mode
+press('OK', hold=4_000_000, after=60_000_000)
+for k in range(4): press('DOWN', hold=4_000_000, after=30_000_000)
+press('OK', hold=4_000_000, after=80_000_000)
+for k in range(3): press('DOWN', hold=4_000_000, after=50_000_000)
+press('OK', hold=4_000_000, after=60_000_000)
+run(80_000_000)
+press('BACK', hold=4_000_000, after=80_000_000)
+run(40_000_000)
+print('selected nib', bytes(m.cores[0].uc.mem_read(0x9CAF04+0x66,1))[0]&0xF)

@@ -1,0 +1,109 @@
+{
+ "ram_sha256": "e5f7efaa30bf90cb7f3eee5a205954523f7616d9c1cb0ac5f7b8f62560fc990e",
+ "regions": [
+  {
+   "name": "loader",
+   "address": 0,
+   "size": 262144,
+   "view": "inv",
+   "compression": "raw",
+   "sha256": "ff31ef67c7b024a33ea3757cbff3d9564618c9660a90bbbbfecffaf6a31f24a7"
+  },
+  {
+   "name": "section-table",
+   "address": 7798784,
+   "size": 1024,
+   "view": "inv",
+   "compression": "raw",
+   "sha256": "4ba2d8b9656570b73e0cb0b7b488088cb6f0a8e611de104454ba4f50df098429"
+  },
+  {
+   "name": "section-0",
+   "address": 262144,
+   "size": 55200,
+   "view": "inv",
+   "compression": "raw",
+   "sha256": "bfdb29ecd090878289db26944cddfc2d7bf6ea832dd16e41e032213693e08e0a"
+  },
+  {
+   "name": "section-1",
+   "address": 851968,
+   "size": 55136,
+   "view": "inv",
+   "compression": "raw",
+   "sha256": "14cea1290e2e69c60e052df0c52d9af7b26be4e203e091c7ebc002d057e80290"
+  },
+  {
+   "name": "section-2",
+   "address": 1245184,
+   "size": 2185812,
+   "view": "inv",
+   "compression": "raw",
+   "sha256": "cf5e91f4a28f0c716742dc4ae1e9ddc408e1b3db14ad871ec25e2f8e6c798779"
+  },
+  {
+   "name": "section-3",
+   "address": 5308416,
+   "size": 528692,
+   "view": "inv",
+   "compression": "raw",
+   "sha256": "87f3e8794e1613e78cefa24dea5dc2cb22a8c855bcae689ed1b15ea1bb604984"
+  },
+  {
+   "name": "section-4",
+   "address": 7815168,
+   "size": 2443712,
+   "view": "inv",
+   "compression": "method4",
+   "sha256": "be5e61a562270c12e9c90fc98ea1ec2c262d7da3f5c40504c15a4eb512964c19"
+  },
+  {
+   "name": "section-5",
+   "address": 14740608,
+   "size": 4045568,
+   "view": "inv",
+   "compression": "method4",
+   "sha256": "76d474a607a1a6c95bb69b7f82a6d7d8599dedd2a7b7de6d17f1cfe5fe5844a8"
+  },
+  {
+   "name": "section-6",
+   "address": 21102592,
+   "size": 2621440,
+   "view": "inv",
+   "compression": "raw",
+   "sha256": "ae1f3fde820ecbee0787f994b2ad8b1812c9988f9bc697d5d619e2144b0dd1a8"
+  }
+ ],
+ "recipe_edits": [
+  {
+   "address": 18540,
+   "old": 3959422845,
+   "new": 3818913792,
+   "what": "retain preloaded section table"
+  },
+  {
+   "address": 18128,
+   "old": 3942646022,
+   "new": 3818913792,
+   "what": "retain preloaded stock kernel/application"
+  },
+  {
+   "address": 18140,
+   "old": 3942646019,
+   "new": 3818913792,
+   "what": "retain preloaded stock kernel/application"
+  },
+  {
+   "address": 18168,
+   "old": 3942646053,
+   "new": 3818913792,
+   "what": "retain preloaded stock kernel/application"
+  },
+  {
+   "address": 7798792,
+   "old": 0,
+   "new": 1,
+   "what": "preloaded section table"
+  }
+ ]
+}

@@ -1,0 +1,1162 @@
+{
+ "branches": [
+  {
+   "site": "0xF38A0C",
+   "kind": "bl",
+   "target": "mod_colour_code",
+   "expect": "5bffffeb",
+   "what": "film: record the internal film value per calc input (0xF38A00 -> 0xF38780)"
+  },
+  {
+   "site": "0xF28CFC",
+   "kind": "bl",
+   "target": "mod_calc_matrix",
+   "expect": "fd2a00eb",
+   "what": "film: live view colour matrix (0xF28CD4 -> 0xF338F8)"
+  },
+  {
+   "site": "0xF292DC",
+   "kind": "bl",
+   "target": "mod_calc_matrix",
+   "expect": "852900eb",
+   "what": "film: still colour matrix (0xF2923C -> 0xF338F8)"
+  },
+  {
+   "site": "0xF28CCC",
+   "kind": "bl",
+   "target": "mod_calc_curve",
+   "expect": "cd2600eb",
+   "what": "film: live view tone curve (0xF28CB8 -> 0xF32808)"
+  },
+  {
+   "site": "0xF2930C",
+   "kind": "bl",
+   "target": "mod_calc_curve",
+   "expect": "3d2500eb",
+   "what": "film: still tone curve (0xF2923C -> 0xF32808)"
+  },
+  {
+   "site": "0x10C5EB4",
+   "kind": "bl",
+   "target": "mod_rec_film_param",
+   "expect": "39fdffeb",
+   "what": "film: recalc colour parameters when the film setting changes (0x10C5E40 -> 0x10C53A0)"
+  },
+  {
+   "site": "0x148C0A0",
+   "kind": "b",
+   "target": "mod_msg_a0",
+   "expect": "04b02de5",
+   "what": "msg: accessor 0x148C0A0 -> mod_msg_a0"
+  },
+  {
+   "site": "0x148C10C",
+   "kind": "b",
+   "target": "mod_msg_a1",
+   "expect": "04b02de5",
+   "what": "msg: accessor 0x148C10C -> mod_msg_a1"
+  },
+  {
+   "site": "0x148C178",
+   "kind": "b",
+   "target": "mod_msg_a2",
+   "expect": "04b02de5",
+   "what": "msg: accessor 0x148C178 -> mod_msg_a2"
+  },
+  {
+   "site": "0x148C1E0",
+   "kind": "b",
+   "target": "mod_msg_a3",
+   "expect": "04b02de5",
+   "what": "msg: accessor 0x148C1E0 -> mod_msg_a3"
+  },
+  {
+   "site": "0x148C248",
+   "kind": "b",
+   "target": "mod_msg_a4",
+   "expect": "04b02de5",
+   "what": "msg: accessor 0x148C248 -> mod_msg_a4"
+  },
+  {
+   "site": "0x148C2B0",
+   "kind": "b",
+   "target": "mod_msg_a5",
+   "expect": "04b02de5",
+   "what": "msg: accessor 0x148C2B0 -> mod_msg_a5"
+  },
+  {
+   "site": "0x148C2FC",
+   "kind": "b",
+   "target": "mod_msg_a6",
+   "expect": "04b02de5",
+   "what": "msg: accessor 0x148C2FC -> mod_msg_a6"
+  },
+  {
+   "site": "0x148C378",
+   "kind": "b",
+   "target": "mod_msg_a8",
+   "expect": "70482de9",
+   "what": "msg: accessor 0x148C378 -> mod_msg_a8"
+  },
+  {
+   "site": "0x148C400",
+   "kind": "b",
+   "target": "mod_msg_a9",
+   "expect": "10482de9",
+   "what": "msg: accessor 0x148C400 -> mod_msg_a9"
+  },
+  {
+   "site": "0x148C450",
+   "kind": "b",
+   "target": "mod_msg_a10",
+   "expect": "10482de9",
+   "what": "msg: accessor 0x148C450 -> mod_msg_a10"
+  },
+  {
+   "site": "0x145ADB4",
+   "kind": "b",
+   "target": "mod_text_kind",
+   "expect": "00482de9",
+   "what": "msg: accessor 0x145ADB4 -> mod_text_kind"
+  },
+  {
+   "site": "0x147C748",
+   "kind": "b",
+   "target": "mod_film_name_stub",
+   "expect": "090054e3",
+   "what": "menu: film name above the list (stock list 0x1483C20 except for the extended menu)"
+  },
+  {
+   "site": "0x146F3B8",
+   "kind": "b",
+   "target": "mod_film_pos_s1",
+   "expect": "0c0053e3",
+   "what": "menu: FILM SIMULATION value index from the setting (0x146EF68 case 8)"
+  },
+  {
+   "site": "0x146FD3C",
+   "kind": "b",
+   "target": "mod_film_pos_s2",
+   "expect": "0c0053e3",
+   "what": "menu: FILM SIMULATION value index from the setting (0x146FA10)"
+  },
+  {
+   "site": "0xF11554",
+   "kind": "bl",
+   "target": "mod_film_bw_index",
+   "expect": "030040e2",
+   "what": "film: B&W menu restrictions also for ACROS (0xF11554 sub r0, r0, #3)"
+  },
+  {
+   "site": "0x1092BA8",
+   "kind": "bl",
+   "target": "mod_exif_filmmode",
+   "expect": "b7feffeb",
+   "what": "EXIF maker note FilmMode (0x1401) for the new simulations (0x1092BA8 bl 0x109268C)"
+  },
+  {
+   "site": "0x1092998",
+   "kind": "bl",
+   "target": "mod_exif_saturation",
+   "expect": "82feffeb",
+   "what": "EXIF maker note Saturation (0x1003): Acros (0x1092998 bl 0x10923A8)"
+  },
+  {
+   "site": "0x145F65C",
+   "kind": "bl",
+   "target": "mod_info_icon_stub",
+   "expect": "040193e7",
+   "what": "shooting info display film icon (0x145F65C ldr r0, [r3, r4, lsl #2], table 0x1467668 by internal value r4)"
+  },
+  {
+   "site": "0x793208",
+   "kind": "b",
+   "target": "mod_aspect_derived",
+   "expect": "00482de9",
+   "what": "xpan: derived aspect 0x793208 (field 3 + bank[0x6F] bit 7 -> 0 = XPan)"
+  },
+  {
+   "site": "0x79AEA0",
+   "kind": "b",
+   "target": "mod_aspect_store",
+   "expect": "00482de9",
+   "what": "xpan: store the aspect setting from the IMAGE SIZE choice (0x79AEA0)"
+  },
+  {
+   "site": "0x146F24C",
+   "kind": "b",
+   "target": "mod_size_pos_s1",
+   "expect": "54300be3",
+   "what": "xpan: IMAGE SIZE menu position (leaf 0x146EF68 case 4) with the XPan rows"
+  },
+  {
+   "site": "0x11D3898",
+   "kind": "b",
+   "target": "mod_lv_idx_s",
+   "expect": "0050a0e3",
+   "what": "xpan: LV window index; 4:3 code (XPan) keeps entry 0/5, unknown codes use the identical 3:2 entry 2"
+  },
+  {
+   "site": "0xFA4198",
+   "kind": "b",
+   "target": "mod_frame_tail_s",
+   "expect": "20d04be2",
+   "what": "xpan: OVF bright frame calculator exit; XPan keeps 1808/3264 of the 3:2 frame height"
+  },
+  {
+   "site": "0x78FB50",
+   "kind": "b",
+   "target": "mod_get_s",
+   "expect": "10482de9",
+   "what": "page6: setting getter, ids 0x198..0x19C from spare bank bits"
+  },
+  {
+   "site": "0x793814",
+   "kind": "b",
+   "target": "mod_set_s",
+   "expect": "f0482de9",
+   "what": "page6: per-id setter, ids 0x198..0x19C into spare bank bits"
+  },
+  {
+   "site": "0x146EF68",
+   "kind": "b",
+   "target": "mod_pos_s",
+   "expect": "04b02de5",
+   "what": "page6: GUI row value position for catalog rows 2, 3, 6, 9, 0xA"
+  },
+  {
+   "site": "0x8A64B4",
+   "kind": "b",
+   "target": "mod_jpeg_start_s",
+   "expect": "04b02de5",
+   "what": "grain: JPEG codec start helper; luminance grain on the main image YC buffer (GRAIN EFFECT)"
+  },
+  {
+   "site": "0x85A8B0",
+   "kind": "bl",
+   "target": "mod_keytick",
+   "expect": "35fdffeb",
+   "what": "interval: 10 ms key scan -> mod_keytick (reads the tick's key events, injects S1/S2) -> dispatcher 0x859D8C"
+  }
+ ],
+ "movw": [
+  {
+   "site": "0x1486CEC",
+   "old": 1693,
+   "new": "MSG_MAX-1",
+   "what": "msg: renderer bound (id-1) 0x1486CEC"
+  },
+  {
+   "site": "0x1487278",
+   "old": 1693,
+   "new": "MSG_MAX-1",
+   "what": "msg: renderer bound (id-1) 0x1487278"
+  },
+  {
+   "site": "0x148704C",
+   "old": 1694,
+   "new": "MSG_MAX",
+   "what": "msg: text bound 0x148704C"
+  },
+  {
+   "site": "0x1487138",
+   "old": 1694,
+   "new": "MSG_MAX",
+   "what": "msg: text bound 0x1487138"
+  },
+  {
+   "site": "0x1487E0C",
+   "old": 1694,
+   "new": "MSG_MAX",
+   "what": "msg: text bound 0x1487E0C"
+  },
+  {
+   "site": "0x1487FB8",
+   "old": 1694,
+   "new": "MSG_MAX",
+   "what": "msg: text bound 0x1487FB8"
+  },
+  {
+   "site": "0x1488428",
+   "old": 1694,
+   "new": "MSG_MAX",
+   "what": "msg: text bound 0x1488428"
+  },
+  {
+   "site": "0x14884A0",
+   "old": 1694,
+   "new": "MSG_MAX",
+   "what": "msg: text bound 0x14884A0"
+  },
+  {
+   "site": "0x14884F0",
+   "old": 1694,
+   "new": "MSG_MAX",
+   "what": "msg: text bound 0x14884F0"
+  },
+  {
+   "site": "0x14888C8",
+   "old": 1694,
+   "new": "MSG_MAX",
+   "what": "msg: text bound 0x14888C8"
+  },
+  {
+   "site": "0x1488F90",
+   "old": 1694,
+   "new": "MSG_MAX",
+   "what": "msg: text bound 0x1488F90"
+  },
+  {
+   "site": "0x1432A00",
+   "old": 1694,
+   "new": "MSG_MAX",
+   "what": "msg: text bound 0x1432A00"
+  },
+  {
+   "site": "0x1432DE4",
+   "old": 1694,
+   "new": "MSG_MAX",
+   "what": "msg: text bound 0x1432DE4"
+  },
+  {
+   "site": "0x1433030",
+   "old": 1694,
+   "new": "MSG_MAX",
+   "what": "msg: text bound 0x1433030"
+  },
+  {
+   "site": "0x14331C0",
+   "old": 1694,
+   "new": "MSG_MAX",
+   "what": "msg: text bound 0x14331C0"
+  },
+  {
+   "site": "0x14332B0",
+   "old": 1694,
+   "new": "MSG_MAX",
+   "what": "msg: text bound 0x14332B0"
+  },
+  {
+   "site": "0x1433564",
+   "old": 1694,
+   "new": "MSG_MAX",
+   "what": "msg: text bound 0x1433564"
+  }
+ ],
+ "words": [
+  {
+   "addr": "0x78BB04",
+   "symbol": "film_conv_table",
+   "expect": "68f17800",
+   "what": "film: setting 0x3D conversion table pointer (0x78BA10 + 4*0x3D)"
+  },
+  {
+   "addr": "0x77A558",
+   "symbol": "film_menu_options",
+   "expect": "08b97700",
+   "what": "menu: FILM SIMULATION options (SYS item 0x77A544)"
+  },
+  {
+   "addr": "0x14299FC",
+   "symbol": "film_menu_values",
+   "expect": "4caa4201",
+   "what": "menu: value icons of GUI item 0x14299EC"
+  },
+  {
+   "addr": "0x1429A00",
+   "symbol": "film_menu_icons",
+   "expect": "20734201",
+   "what": "menu: list icons of GUI item 0x14299EC"
+  },
+  {
+   "addr": "0x142BD98",
+   "symbol": "film_menu_values",
+   "expect": "4caa4201",
+   "what": "menu: value icons of GUI item 0x142BD88"
+  },
+  {
+   "addr": "0x142BD9C",
+   "symbol": "film_menu_icons",
+   "expect": "20734201",
+   "what": "menu: list icons of GUI item 0x142BD88"
+  },
+  {
+   "addr": "0x77A010",
+   "symbol": "film_menu_options",
+   "expect": "849a7700",
+   "what": "menu: FILM SIMULATION options of SYS item 0x779FFC (value display, Q menu)"
+  },
+  {
+   "addr": "0x142C55C",
+   "symbol": "film_q_icons",
+   "expect": "9c9c4201",
+   "what": "Q menu: film cell image list (key 0x8000B)"
+  },
+  {
+   "addr": "0x142F350",
+   "symbol": "film_q_icons",
+   "expect": "9c9c4201",
+   "what": "Q menu: film cell image list (key 0x80013)"
+  },
+  {
+   "addr": "0x21400C",
+   "symbol": "icon_cc",
+   "expect": "ec781900",
+   "what": "image 0x7DF (scene icon, unused) -> CLASSIC CHROME canister"
+  },
+  {
+   "addr": "0x214018",
+   "symbol": "icon_acros",
+   "expect": "0ccb2f00",
+   "what": "image 0x7E0 (scene icon, unused) -> ACROS canister"
+  },
+  {
+   "addr": "0x21403C",
+   "symbol": "icon_eterna",
+   "expect": "a06f3000",
+   "what": "image 0x7E3 (scene icon, unused) -> ETERNA canister"
+  },
+  {
+   "addr": "0x21409C",
+   "symbol": "icon_cneg",
+   "expect": "1c461900",
+   "what": "image 0x7EB (scene icon, unused) -> CLASSIC Neg. canister"
+  },
+  {
+   "addr": "0x213FB8",
+   "symbol": "icon_cc60",
+   "expect": "9c232500",
+   "what": "image 0x7D8 (60x48 snowman scene icon, unused) -> CC info display canister"
+  },
+  {
+   "addr": "0x214078",
+   "symbol": "icon_acros60",
+   "expect": "f0602000",
+   "what": "image 0x7E8 (60x48 star scene icon, unused) -> ACROS info display canister"
+  },
+  {
+   "addr": "0x214114",
+   "symbol": "icon_eterna60",
+   "expect": "94c32900",
+   "what": "image 0x7F5 (60x48 flash scene scene icon, unused) -> ETERNA info display canister"
+  },
+  {
+   "addr": "0x214168",
+   "symbol": "icon_cneg60",
+   "expect": "c0b32a00",
+   "what": "image 0x7FC (60x48 sunset scene icon, unused) -> CNEG info display canister"
+  },
+  {
+   "addr": "0x78BAF8",
+   "symbol": "xpan_conv_size",
+   "expect": "7cf27800",
+   "what": "xpan: setting 0x3A conversion table pointer (12 rows)"
+  },
+  {
+   "addr": "0x78BAFC",
+   "symbol": "xpan_conv_aspect",
+   "expect": "08ad7800",
+   "what": "xpan: setting 0x3B conversion table pointer (12 rows)"
+  },
+  {
+   "addr": "0x778D24",
+   "symbol": "xpan_size_options",
+   "expect": "74677700",
+   "what": "xpan: IMAGE SIZE options (SYS item 0x778D10), rows 0..11"
+  },
+  {
+   "addr": "0x142999C",
+   "symbol": "xpan_size_values",
+   "expect": "74754201",
+   "what": "xpan: IMAGE SIZE value list of GUI item 0x142998C"
+  },
+  {
+   "addr": "0x14299A0",
+   "symbol": "xpan_size_rows",
+   "expect": "34ca4201",
+   "what": "xpan: IMAGE SIZE submenu list of GUI item 0x142998C"
+  },
+  {
+   "addr": "0x142BD38",
+   "symbol": "xpan_size_values",
+   "expect": "74754201",
+   "what": "xpan: IMAGE SIZE value list of catalog entry 4"
+  },
+  {
+   "addr": "0x142BD3C",
+   "symbol": "xpan_size_rows",
+   "expect": "34ca4201",
+   "what": "xpan: IMAGE SIZE submenu list of catalog entry 4"
+  },
+  {
+   "addr": "0x9B8BBC",
+   "value": 4896,
+   "expect": "00000000",
+   "what": "xpan: pipeline width [size 0][aspect 0]"
+  },
+  {
+   "addr": "0x9B89AC",
+   "value": 1808,
+   "expect": "00000000",
+   "what": "xpan: pipeline height [size 0][aspect 0]"
+  },
+  {
+   "addr": "0x9B8BCC",
+   "value": 3456,
+   "expect": "00000000",
+   "what": "xpan: pipeline width [size 1][aspect 0]"
+  },
+  {
+   "addr": "0x9B89BC",
+   "value": 1280,
+   "expect": "00000000",
+   "what": "xpan: pipeline height [size 1][aspect 0]"
+  },
+  {
+   "addr": "0x9B8BDC",
+   "value": 2496,
+   "expect": "00000000",
+   "what": "xpan: pipeline width [size 2][aspect 0]"
+  },
+  {
+   "addr": "0x9B89CC",
+   "value": 920,
+   "expect": "00000000",
+   "what": "xpan: pipeline height [size 2][aspect 0]"
+  },
+  {
+   "addr": "0x1007AD4",
+   "value": 118493984,
+   "expect": "00000000",
+   "what": "xpan: size estimate table 0x1007aa8 entry 1 (size 0, b 1, aspect 0)"
+  },
+  {
+   "addr": "0x1007AF0",
+   "value": 118493984,
+   "expect": "00000000",
+   "what": "xpan: size estimate table 0x1007aa8 entry 2 (size 0, b 0, aspect 0)"
+  },
+  {
+   "addr": "0x1007BB4",
+   "value": 83889536,
+   "expect": "00000000",
+   "what": "xpan: size estimate table 0x1007aa8 entry 9 (size 1, b 1, aspect 0)"
+  },
+  {
+   "addr": "0x1007BD0",
+   "value": 83889536,
+   "expect": "00000000",
+   "what": "xpan: size estimate table 0x1007aa8 entry 10 (size 1, b 0, aspect 0)"
+  },
+  {
+   "addr": "0x1007C94",
+   "value": 60295616,
+   "expect": "00000000",
+   "what": "xpan: size estimate table 0x1007aa8 entry 17 (size 2, b 1, aspect 0)"
+  },
+  {
+   "addr": "0x1007CB0",
+   "value": 60295616,
+   "expect": "00000000",
+   "what": "xpan: size estimate table 0x1007aa8 entry 18 (size 2, b 0, aspect 0)"
+  },
+  {
+   "addr": "0x1007F50",
+   "value": 118493984,
+   "expect": "00000000",
+   "what": "xpan: size estimate table 0x1007f24 entry 1 (size 0, b 1, aspect 0)"
+  },
+  {
+   "addr": "0x1007F6C",
+   "value": 118493984,
+   "expect": "00000000",
+   "what": "xpan: size estimate table 0x1007f24 entry 2 (size 0, b 0, aspect 0)"
+  },
+  {
+   "addr": "0x1008030",
+   "value": 83889536,
+   "expect": "00000000",
+   "what": "xpan: size estimate table 0x1007f24 entry 9 (size 1, b 1, aspect 0)"
+  },
+  {
+   "addr": "0x100804C",
+   "value": 83889536,
+   "expect": "00000000",
+   "what": "xpan: size estimate table 0x1007f24 entry 10 (size 1, b 0, aspect 0)"
+  },
+  {
+   "addr": "0x1008110",
+   "value": 60295616,
+   "expect": "00000000",
+   "what": "xpan: size estimate table 0x1007f24 entry 17 (size 2, b 1, aspect 0)"
+  },
+  {
+   "addr": "0x100812C",
+   "value": 60295616,
+   "expect": "00000000",
+   "what": "xpan: size estimate table 0x1007f24 entry 18 (size 2, b 0, aspect 0)"
+  },
+  {
+   "addr": "0x213BB0",
+   "symbol": "icon_xpanL",
+   "expect": "989a1900",
+   "what": "image 0x782 (unused shared-code size icon) -> XPan L Q menu icon"
+  },
+  {
+   "addr": "0x213BA4",
+   "symbol": "icon_xpanM",
+   "expect": "74e52c00",
+   "what": "image 0x781 (unused shared-code size icon) -> XPan M Q menu icon"
+  },
+  {
+   "addr": "0x213BE0",
+   "symbol": "icon_xpanS",
+   "expect": "98d82200",
+   "what": "image 0x786 (unused shared-code size icon) -> XPan S Q menu icon"
+  },
+  {
+   "addr": "0x142F330",
+   "symbol": "xpan_q_size_icons",
+   "expect": "f0754201",
+   "what": "Q menu: IMAGE SIZE cell image list with the XPan sizes"
+  },
+  {
+   "addr": "0x11D3D68",
+   "value": 95,
+   "expect": "00000000",
+   "what": "xpan: LV window LCD entry 0 mask top (65:24 band)"
+  },
+  {
+   "addr": "0x11D3D6C",
+   "value": 95,
+   "expect": "00000000",
+   "what": "xpan: LV window LCD entry 0 mask bottom (65:24 band)"
+  },
+  {
+   "addr": "0x11D3E1C",
+   "value": 118,
+   "expect": "00000000",
+   "what": "xpan: LV window EVF entry 5 mask top (65:24 band)"
+  },
+  {
+   "addr": "0x11D3E20",
+   "value": 119,
+   "expect": "00000000",
+   "what": "xpan: LV window EVF entry 5 mask bottom (65:24 band)"
+  },
+  {
+   "addr": "0x779768",
+   "symbol": "page6_children",
+   "expect": "0c5b7700",
+   "what": "page6: shooting menu root children (36 stock + 5 rows)"
+  },
+  {
+   "addr": "0x78C070",
+   "symbol": "page6_conv3",
+   "expect": "00000000",
+   "what": "page6: conversion table of setting 0x198"
+  },
+  {
+   "addr": "0x78C074",
+   "symbol": "page6_conv2",
+   "expect": "00000000",
+   "what": "page6: conversion table of setting 0x199"
+  },
+  {
+   "addr": "0x78C078",
+   "symbol": "page6_conv2",
+   "expect": "00000000",
+   "what": "page6: conversion table of setting 0x19A"
+  },
+  {
+   "addr": "0x78C07C",
+   "symbol": "page6_conv2",
+   "expect": "00000000",
+   "what": "page6: conversion table of setting 0x19B"
+  },
+  {
+   "addr": "0x78C080",
+   "symbol": "page6_conv8",
+   "expect": "00000000",
+   "what": "page6: conversion table of setting 0x19C"
+  },
+  {
+   "addr": "0x142BCFC",
+   "value": "MSG_GRAIN_TITLE",
+   "expect": "a4030000",
+   "what": "page6: catalog 0x2 title"
+  },
+  {
+   "addr": "0x142BD08",
+   "symbol": "page6_grain_a",
+   "expect": "50ab4201",
+   "what": "page6: catalog 0x2 row values"
+  },
+  {
+   "addr": "0x142BD0C",
+   "symbol": "page6_grain_b",
+   "expect": "8ce84201",
+   "what": "page6: catalog 0x2 submenu rows"
+  },
+  {
+   "addr": "0x142BD14",
+   "value": "MSG_ZEBRA_TITLE",
+   "expect": "a4030000",
+   "what": "page6: catalog 0x3 title"
+  },
+  {
+   "addr": "0x142BD20",
+   "symbol": "page6_onoff_a",
+   "expect": "50ab4201",
+   "what": "page6: catalog 0x3 row values"
+  },
+  {
+   "addr": "0x142BD24",
+   "symbol": "page6_onoff_b",
+   "expect": "8ce84201",
+   "what": "page6: catalog 0x3 submenu rows"
+  },
+  {
+   "addr": "0x142BD5C",
+   "value": "MSG_HLWARN_TITLE",
+   "expect": "41030000",
+   "what": "page6: catalog 0x6 title"
+  },
+  {
+   "addr": "0x142BD68",
+   "symbol": "page6_onoff_a",
+   "expect": "c09e4201",
+   "what": "page6: catalog 0x6 row values"
+  },
+  {
+   "addr": "0x142BD6C",
+   "symbol": "page6_onoff_b",
+   "expect": "f4fa4201",
+   "what": "page6: catalog 0x6 submenu rows"
+  },
+  {
+   "addr": "0x142BDA4",
+   "value": "MSG_HIST_TITLE",
+   "expect": "20030000",
+   "what": "page6: catalog 0x9 title"
+  },
+  {
+   "addr": "0x142BDB0",
+   "symbol": "page6_hist_a",
+   "expect": "20fb4201",
+   "what": "page6: catalog 0x9 row values"
+  },
+  {
+   "addr": "0x142BDB4",
+   "symbol": "page6_hist_b",
+   "expect": "24a34201",
+   "what": "page6: catalog 0x9 submenu rows"
+  },
+  {
+   "addr": "0x142BDBC",
+   "value": "MSG_INTERVAL_TITLE",
+   "expect": "9d060000",
+   "what": "page6: catalog 0xa title"
+  },
+  {
+   "addr": "0x142BDC8",
+   "symbol": "page6_iv_a",
+   "expect": "fcb54201",
+   "what": "page6: catalog 0xa row values"
+  },
+  {
+   "addr": "0x142BDCC",
+   "symbol": "page6_iv_b",
+   "expect": "68c74201",
+   "what": "page6: catalog 0xa submenu rows"
+  },
+  {
+   "addr": "0x2140A0",
+   "value": "0x300064",
+   "expect": "78003000",
+   "what": "page6: image 0x7ec size 100x48 (like the stock tabs)"
+  },
+  {
+   "addr": "0x2140A4",
+   "value": "0x2",
+   "expect": "01000000",
+   "what": "page6: image 0x7ec kind 2 (like the stock tabs)"
+  },
+  {
+   "addr": "0x2140A8",
+   "symbol": "icon_tab6sel",
+   "expect": "04101600",
+   "what": "page6: image 0x7ec data (camera 6 tab)"
+  },
+  {
+   "addr": "0x2140AC",
+   "value": "0x300064",
+   "expect": "a0003000",
+   "what": "page6: image 0x7ed size 100x48 (like the stock tabs)"
+  },
+  {
+   "addr": "0x2140B0",
+   "value": "0x2",
+   "expect": "01000000",
+   "what": "page6: image 0x7ed kind 2 (like the stock tabs)"
+  },
+  {
+   "addr": "0x2140B4",
+   "symbol": "icon_tab6",
+   "expect": "14472f00",
+   "what": "page6: image 0x7ed data (camera 6 tab)"
+  },
+  {
+   "addr": "0x2140B8",
+   "value": "0x300064",
+   "expect": "c8003000",
+   "what": "page6: image 0x7ee size 100x48 (like the stock tabs)"
+  },
+  {
+   "addr": "0x2140BC",
+   "value": "0x2",
+   "expect": "01000000",
+   "what": "page6: image 0x7ee kind 2 (like the stock tabs)"
+  },
+  {
+   "addr": "0x2140C0",
+   "symbol": "icon_tab6dim",
+   "expect": "acfb2200",
+   "what": "page6: image 0x7ee data (camera 6 tab)"
+  },
+  {
+   "addr": "0x2140C4",
+   "value": "0x300064",
+   "expect": "28003000",
+   "what": "page6: image 0x7ef size 100x48 (like the stock tabs)"
+  },
+  {
+   "addr": "0x2140C8",
+   "value": "0x2",
+   "expect": "01000000",
+   "what": "page6: image 0x7ef kind 2 (like the stock tabs)"
+  },
+  {
+   "addr": "0x2140CC",
+   "symbol": "icon_tab6sel1",
+   "expect": "44ff2700",
+   "what": "page6: image 0x7ef data (camera 6 tab)"
+  },
+  {
+   "addr": "0x2140D0",
+   "value": "0x300064",
+   "expect": "28003000",
+   "what": "page6: image 0x7f0 size 100x48 (like the stock tabs)"
+  },
+  {
+   "addr": "0x2140D4",
+   "value": "0x2",
+   "expect": "01000000",
+   "what": "page6: image 0x7f0 kind 2 (like the stock tabs)"
+  },
+  {
+   "addr": "0x2140D8",
+   "symbol": "icon_tab6n1",
+   "expect": "ec932100",
+   "what": "page6: image 0x7f0 data (camera 6 tab)"
+  },
+  {
+   "addr": "0x2140DC",
+   "value": "0x300064",
+   "expect": "28003000",
+   "what": "page6: image 0x7f1 size 100x48 (like the stock tabs)"
+  },
+  {
+   "addr": "0x2140E0",
+   "value": "0x2",
+   "expect": "01000000",
+   "what": "page6: image 0x7f1 kind 2 (like the stock tabs)"
+  },
+  {
+   "addr": "0x2140E4",
+   "symbol": "icon_tab6dim1",
+   "expect": "a4072800",
+   "what": "page6: image 0x7f1 data (camera 6 tab)"
+  },
+  {
+   "addr": "0x2140E8",
+   "value": "0x300064",
+   "expect": "28003000",
+   "what": "page6: image 0x7f2 size 100x48 (like the stock tabs)"
+  },
+  {
+   "addr": "0x2140EC",
+   "value": "0x2",
+   "expect": "01000000",
+   "what": "page6: image 0x7f2 kind 2 (like the stock tabs)"
+  },
+  {
+   "addr": "0x2140F0",
+   "symbol": "icon_tab6sel2",
+   "expect": "b0d31e00",
+   "what": "page6: image 0x7f2 data (camera 6 tab)"
+  },
+  {
+   "addr": "0x2140F4",
+   "value": "0x300064",
+   "expect": "28003000",
+   "what": "page6: image 0x7f3 size 100x48 (like the stock tabs)"
+  },
+  {
+   "addr": "0x2140F8",
+   "value": "0x2",
+   "expect": "01000000",
+   "what": "page6: image 0x7f3 kind 2 (like the stock tabs)"
+  },
+  {
+   "addr": "0x2140FC",
+   "symbol": "icon_tab6n2",
+   "expect": "c8211400",
+   "what": "page6: image 0x7f3 data (camera 6 tab)"
+  },
+  {
+   "addr": "0x142BD00",
+   "value": "0xFF000359",
+   "expect": "410400ff",
+   "what": "page6: catalog 0x2 badge = film simulation badge"
+  },
+  {
+   "addr": "0x142BD18",
+   "value": "0xFF00039E",
+   "expect": "410400ff",
+   "what": "page6: catalog 0x3 badge = highlight tone badge"
+  },
+  {
+   "addr": "0x142BD60",
+   "value": "0xFF0007C5",
+   "expect": "210300ff",
+   "what": "page6: catalog 0x6 badge = image disp. badge"
+  },
+  {
+   "addr": "0x142BDA8",
+   "value": "0xFF000316",
+   "expect": "590300ff",
+   "what": "page6: catalog 0x9 badge = disp. custom badge"
+  },
+  {
+   "addr": "0x142BDC0",
+   "value": "0xFF00081A",
+   "expect": "ff0500ff",
+   "what": "page6: catalog 0xa badge = self-timer badge"
+  },
+  {
+   "addr": "0x7701C4",
+   "value": 262144,
+   "expect": "e0350200",
+   "what": "section-6: demand entry 1 (0x14C0000) size 0x235E0 -> 0x40000, so it covers the gap 0x14E35E0..0x1500000 used for mod buffers (.s6bss); an early access then waits for the load instead of faulting"
+  }
+ ],
+ "addr32": [
+  {
+   "movw": "0x151AAF4",
+   "movt": "0x151AAF8",
+   "old": "0x151AFE8",
+   "symbol": "xpan_codetab",
+   "what": "xpan: image library xpan_codetab (stock 0x151afe8)"
+  },
+  {
+   "movw": "0x151AB2C",
+   "movt": "0x151AB30",
+   "old": "0x151AFE8",
+   "symbol": "xpan_codetab",
+   "what": "xpan: image library xpan_codetab (stock 0x151afe8)"
+  },
+  {
+   "movw": "0x151ACD0",
+   "movt": "0x151ACD4",
+   "old": "0x11FEBBC",
+   "symbol": "xpan_lib_arr_d",
+   "what": "xpan: image library xpan_lib_arr_d (stock 0x11febbc)"
+  },
+  {
+   "movw": "0x151ACE4",
+   "movt": "0x151ACE8",
+   "old": "0x11FE7CC",
+   "symbol": "xpan_lib_arr_b",
+   "what": "xpan: image library xpan_lib_arr_b (stock 0x11fe7cc)"
+  },
+  {
+   "movw": "0x151ACF8",
+   "movt": "0x151ACFC",
+   "old": "0x11FEB2C",
+   "symbol": "xpan_lib_arr_c",
+   "what": "xpan: image library xpan_lib_arr_c (stock 0x11feb2c)"
+  },
+  {
+   "movw": "0x151AD0C",
+   "movt": "0x151AD10",
+   "old": "0x11FE22C",
+   "symbol": "xpan_lib_arr_a",
+   "what": "xpan: image library xpan_lib_arr_a (stock 0x11fe22c)"
+  },
+  {
+   "movw": "0x151AEB4",
+   "movt": "0x151AEB8",
+   "old": "0x11FEB2C",
+   "symbol": "xpan_lib_arr_c",
+   "what": "xpan: image library xpan_lib_arr_c (stock 0x11feb2c)"
+  },
+  {
+   "movw": "0x151AF2C",
+   "movt": "0x151AF30",
+   "old": "0x11FE22C",
+   "symbol": "xpan_lib_arr_a",
+   "what": "xpan: image library xpan_lib_arr_a (stock 0x11fe22c)"
+  },
+  {
+   "movw": "0x151AF48",
+   "movt": "0x151AF4C",
+   "old": "0x11FE7CC",
+   "symbol": "xpan_lib_arr_b",
+   "what": "xpan: image library xpan_lib_arr_b (stock 0x11fe7cc)"
+  },
+  {
+   "movw": "0x151AF60",
+   "movt": "0x151AF64",
+   "old": "0x151B078",
+   "symbol": "xpan_lib_flags1",
+   "what": "xpan: image library xpan_lib_flags1 (stock 0x151b078)"
+  },
+  {
+   "movw": "0x151AF84",
+   "movt": "0x151AF88",
+   "old": "0x11FEBBC",
+   "symbol": "xpan_lib_arr_d",
+   "what": "xpan: image library xpan_lib_arr_d (stock 0x11febbc)"
+  },
+  {
+   "movw": "0x151AFA0",
+   "movt": "0x151AFA4",
+   "old": "0x11FE7CC",
+   "symbol": "xpan_lib_arr_b",
+   "what": "xpan: image library xpan_lib_arr_b (stock 0x11fe7cc)"
+  },
+  {
+   "movw": "0x151AFB8",
+   "movt": "0x151AFBC",
+   "old": "0x151B9C0",
+   "symbol": "xpan_lib_flags2",
+   "what": "xpan: image library xpan_lib_flags2 (stock 0x151b9c0)"
+  },
+  {
+   "movw": "0x1472B54",
+   "movt": "0x1472B58",
+   "old": "0x142EBDC",
+   "symbol": "page6_tabs",
+   "what": "page6: menu tab icon table, 32 words per variant"
+  }
+ ],
+ "insns": [
+  {
+   "site": "0x151AB4C",
+   "expect": "180053e3",
+   "new": "1c0053e3",
+   "what": "xpan: image library code lookup bound 24 -> 28 entries"
+  },
+  {
+   "site": "0x151ACDC",
+   "expect": "5a2ea0e3",
+   "new": "542600e3",
+   "what": "xpan: image library clear size (arr d)"
+  },
+  {
+   "site": "0x151ACF0",
+   "expect": "362ea0e3",
+   "new": "cc2300e3",
+   "what": "xpan: image library clear size (arr b)"
+  },
+  {
+   "site": "0x151AD04",
+   "expect": "9020a0e3",
+   "new": "a42000e3",
+   "what": "xpan: image library clear size (arr c)"
+  },
+  {
+   "site": "0x151AD18",
+   "expect": "5a2ea0e3",
+   "new": "542600e3",
+   "what": "xpan: image library clear size (arr a)"
+  },
+  {
+   "site": "0x1472B60",
+   "expect": "083268e0",
+   "new": "8832a0e1",
+   "what": "page6: tab icon table stride 15 -> 32 words (lsl r3, r8, #5)"
+  },
+  {
+   "site": "0x857A98",
+   "expect": "3230a0e3",
+   "new": "3330a0e3",
+   "what": "version: Ver3.82 -> Ver3.83 in the EXIF Software tag and RAF header (0x8579E8 fixed branch, last digit)"
+  }
+ ],
+ "bytes": [
+  {
+   "addr": "0x151B520",
+   "new": "0100000020131007000000000c0000000100000020131007010000000d000000030000002013100700000000120000000300000020131007010000001300000001000000800d0005000000000e00000001000000800d0005010000000f000000",
+   "what": "xpan: image library size records (L/M/S 65:24, types 1/3, subs 0/1; 16:9 quality indices) (part 1 of 2)"
+  },
+  {
+   "addr": "0x151B580",
+   "new": "03000000800d0005000000001400000003000000800d0005010000001500000001000000c0099803000000001000000001000000c0099803010000001100000003000000c0099803000000001600000003000000c00998030100000017000000",
+   "what": "xpan: image library size records (L/M/S 65:24, types 1/3, subs 0/1; 16:9 quality indices) (part 2 of 2)"
+  },
+  {
+   "addr": "0x142B83A",
+   "new": "030307",
+   "expect": "061004",
+   "what": "page6: option counts of catalog 0x2"
+  },
+  {
+   "addr": "0x142B83D",
+   "new": "020207",
+   "expect": "060b04",
+   "what": "page6: option counts of catalog 0x3"
+  },
+  {
+   "addr": "0x142B846",
+   "new": "020207",
+   "expect": "030306",
+   "what": "page6: option counts of catalog 0x6"
+  },
+  {
+   "addr": "0x142B84F",
+   "new": "020207",
+   "expect": "030306",
+   "what": "page6: option counts of catalog 0x9"
+  },
+  {
+   "addr": "0x142B852",
+   "new": "070803",
+   "expect": "020207",
+   "what": "page6: option counts of catalog 0xa"
+  },
+  {
+   "addr": "0x1429D48",
+   "new": "06",
+   "expect": "05",
+   "what": "page6: shooting menu layout variant 0, 6 pages"
+  },
+  {
+   "addr": "0x1429D94",
+   "new": "040201030106010a01000000000000",
+   "what": "page6: shooting menu layout variant 0, page 6 rows (GRAIN, ZEBRA, HIGHLIGHT WARNING, INTERVAL TIMER; HISTOGRAM row hidden for the first flash)"
+  },
+  {
+   "addr": "0x1429DA8",
+   "new": "06",
+   "expect": "05",
+   "what": "page6: shooting menu layout variant 1, 6 pages"
+  },
+  {
+   "addr": "0x1429DF4",
+   "new": "040201030106010a01000000000000",
+   "what": "page6: shooting menu layout variant 1, page 6 rows (GRAIN, ZEBRA, HIGHLIGHT WARNING, INTERVAL TIMER; HISTOGRAM row hidden for the first flash)"
+  }
+ ]
+}

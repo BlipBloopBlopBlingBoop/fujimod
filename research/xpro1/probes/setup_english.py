@@ -1,0 +1,6 @@
+press('UP', hold=4_000_000, after=40_000_000)
+press('OK', hold=4_000_000, after=120_000_000)
+shot(WORK + '/g2_a.png')
+press('OK', hold=4_000_000, after=80_000_000)
+shot(WORK + '/g2_b.png')
+print('ok')
