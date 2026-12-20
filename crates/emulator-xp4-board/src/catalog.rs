@@ -1894,6 +1894,20 @@ mod tests {
         assert!(fields.contains_key("countdown_dials") && !fields.contains_key("adc_dials"));
     }
 
+    /// The X-T3 waits on its lens ready pad through the X-T4's two lines: GIC 182
+    /// while the pad is low (the mount's line) and GIC 166 while it is high.
+    #[test]
+    fn xt3_lens_ready_pad_reaches_the_x_t4_interrupt_lines() {
+        let xt3 = ResolvedConfiguration::bundled("xt3-511").unwrap();
+        let fields = Catalog::new(&xt3).unwrap().body_fields().unwrap();
+        assert_eq!(
+            fields["xp4_lens_link"]["ready"],
+            json!({"port": 15, "pin": 1, "active_high": false, "line": 182})
+        );
+        let routes = fields["gpio_interrupts"].as_array().unwrap();
+        assert!(routes.contains(&json!({"port": 15, "pin": 1, "line": 166, "active_high": true})));
+    }
+
     /// The X-T4 2.12 memory plan's FINE+RAW buffers lie above its 0xf0000000
     /// processor DRAM space, so its bus masters reach DRAM to 4 GiB; the X-T3
     /// declares no such buffers.
