@@ -1390,6 +1390,8 @@ fn is_exr2_run(resolved: &ResolvedConfiguration) -> bool {
 pub struct TraceOutput {
     pub path: PathBuf,
     pub limit: usize,
+    /// Drop this many leading instruction entries before recording (tail traces).
+    pub skip: u64,
 }
 
 impl TraceOutput {
@@ -1397,7 +1399,7 @@ impl TraceOutput {
         &self,
         session: &Session,
     ) -> Result<fujimod_emulator::board::observation::PcTrace, String> {
-        session.board.trace_pcs(self.limit)
+        session.board.trace_pcs_skipping(self.limit, self.skip)
     }
 
     pub fn write(
