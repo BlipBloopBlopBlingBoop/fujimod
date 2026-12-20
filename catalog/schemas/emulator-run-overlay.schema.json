@@ -821,7 +821,7 @@
     },
     "ResetByteI2cInput": {
       "additionalProperties": false,
-      "description": "A byte I2C controller present on the body, with at most one peer on its bus.",
+      "description": "A byte I2C controller present on the body and the peers on its bus.",
       "properties": {
         "basis": {
           "description": "Declared basis.",
@@ -837,6 +837,16 @@
             }
           ],
           "description": "Register-file chip answering on this bus."
+        },
+        "register_chips": {
+          "description": "Register-file chips at distinct addresses sharing this bus, each answering its\nown address. Declared instead of `touch_chip` and `register_chip`; at most eight.",
+          "items": {
+            "$ref": "#/$defs/ResetRegisterChipInput"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
         },
         "touch_chip": {
           "anyOf": [
@@ -988,6 +998,45 @@
       "required": [
         "address",
         "sha256"
+      ],
+      "type": "object"
+    },
+    "ResetCommandByteInput": {
+      "additionalProperties": false,
+      "description": "The special functions of a command-byte register chip.",
+      "properties": {
+        "clears": {
+          "description": "Special-function command bytes, each with the register whose bits it clears and\nthose bits: command byte, register, bit mask.",
+          "items": {
+            "maxItems": 3,
+            "minItems": 3,
+            "prefixItems": [
+              {
+                "format": "uint8",
+                "maximum": 255,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "format": "uint8",
+                "maximum": 255,
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "format": "uint8",
+                "maximum": 255,
+                "minimum": 0,
+                "type": "integer"
+              }
+            ],
+            "type": "array"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "clears"
       ],
       "type": "object"
     },
@@ -2782,6 +2831,17 @@
         "basis": {
           "description": "Declared basis.",
           "type": "string"
+        },
+        "command_byte": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ResetCommandByteInput"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The chip takes a command byte (TAOS/AMS light and proximity sensors) instead of a\nplain register address: bit 7 set, bits 6:5 the transaction type (0 repeated byte,\n1 auto-increment, 3 special function) and bits 4:0 the register."
         },
         "registers": {
           "description": "Register values at power-on, as register and value pairs.",

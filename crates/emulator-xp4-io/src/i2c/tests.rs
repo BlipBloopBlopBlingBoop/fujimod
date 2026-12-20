@@ -55,6 +55,7 @@ fn peer() -> Peer {
         address: 0x30,
         address_bytes: AddressBytes::One,
         registers: BTreeMap::from([(0x10, 0xa5), (0x11, 0xb6)]),
+        command_byte: None,
     })
 }
 fn write(m: &mut ByteI2c, h: &mut TestHost, o: u64, v: u64) {
@@ -123,7 +124,8 @@ fn register_peer_write_repeated_start_read_ack_last_nack_stop() {
         Peer::Register(RegisterPeer {
             address: 0x30,
             address_bytes: AddressBytes::One,
-            registers: BTreeMap::from([(0x10, 0x44), (0x11, 0xb6)])
+            registers: BTreeMap::from([(0x10, 0x44), (0x11, 0xb6)]),
+            command_byte: None,
         })
     );
     // Readdressing a write transaction selects a pointer again.
@@ -474,6 +476,7 @@ fn wide_peer() -> Peer {
             (0x1c07, 0xb6),
             (0xffff, 0x77),
         ]),
+        command_byte: None,
     })
 }
 /// One byte on the wire: stage it, issue the command and let the byte complete.
@@ -575,6 +578,7 @@ fn register_address_width_is_validated_and_one_byte_peers_keep_their_form() {
             address: 0x55,
             address_bytes,
             registers: BTreeMap::from([(key, 1)]),
+            command_byte: None,
         })
     };
     let build = |peer| {
@@ -884,6 +888,8 @@ fn level_candidate_uses_register_semantics_not_a_write_script() {
         pointer_high: None,
         touch: None,
         level: Some(LevelState::new()),
+        chip: None,
+        repeat: false,
     };
     assert!(!t.address(0x38));
     assert!(t.address(0x3a));
@@ -931,4 +937,155 @@ fn level_candidate_uses_register_semantics_not_a_write_script() {
     let saved = serde_json::to_value(&t).unwrap();
     let restored: Transport = serde_json::from_value(saved.clone()).unwrap();
     assert_eq!(serde_json::to_value(restored).unwrap(), saved);
+}
+fn proximity() -> RegisterPeer {
+    RegisterPeer {
+        address: 0x39,
+        address_bytes: AddressBytes::One,
+        registers: BTreeMap::from([(0x00, 0), (0x13, 0x20), (0x18, 0x34), (0x19, 0x12)]),
+        command_byte: Some(CommandByte {
+            clears: vec![(0xe5, 0x13, 0x20)],
+        }),
+    }
+}
+fn gauge() -> RegisterPeer {
+    RegisterPeer {
+        address: 0x36,
+        address_bytes: AddressBytes::One,
+        registers: BTreeMap::from([(4, 71), (5, 51)]),
+        command_byte: None,
+    }
+}
+fn shared() -> Peer {
+    Peer::Shared(vec![gauge(), proximity()])
+}
+/// Write `bytes` to the chip at `address7`, then STOP.
+fn send(m: &mut ByteI2c, h: &mut TestHost, address7: u8, bytes: &[u8]) {
+    byte(m, h, address7 << 1, 0x52);
+    for &b in bytes {
+        byte(m, h, b, 0x12);
+    }
+    write(m, h, 4, 0x42);
+    complete(m, h);
+}
+/// Read `count` bytes from the chip at `address7` (ACK all but the last), then STOP.
+fn receive(m: &mut ByteI2c, h: &mut TestHost, address7: u8, count: usize) -> Vec<u8> {
+    byte(m, h, address7 << 1 | 1, 0x52);
+    let mut out = vec![];
+    for i in 0..count {
+        write(m, h, 4, if i + 1 < count { 0x5a } else { 0x52 });
+        complete(m, h);
+        out.push(read(m, h, 16) as u8);
+    }
+    write(m, h, 4, 0x42);
+    complete(m, h);
+    out
+}
+#[test]
+fn shared_bus_addresses_each_chip_with_its_own_pointer() {
+    let mut m = model(shared());
+    let mut h = TestHost::default();
+    init(&mut m, &mut h);
+    send(&mut m, &mut h, 0x36, &[4]);
+    assert_eq!(receive(&mut m, &mut h, 0x36, 2), [71, 51]);
+    // The proximity chip: auto-increment command 0xa0|0x18 reads the 16-bit sample.
+    send(&mut m, &mut h, 0x39, &[0xb8]);
+    assert_eq!(receive(&mut m, &mut h, 0x39, 2), [0x34, 0x12]);
+    // A third address answers nobody.
+    byte(&mut m, &mut h, 0x40 << 1, 0x52);
+    assert_eq!(read(&mut m, &mut h, 0) & 0x10, 0x10);
+    write(&mut m, &mut h, 4, 0x42);
+    complete(&mut m, &mut h);
+    // Readdressing the gauge forgets the proximity chip's pointer.
+    byte(&mut m, &mut h, 0x36 << 1 | 1, 0x52);
+    assert_eq!(m.state.transport.pointer, None);
+    assert!(m.state.transport.read().is_err());
+    let saved = m.save();
+    let mut restored = model(shared());
+    restored.restore(&saved).unwrap();
+    assert_eq!(restored.save(), saved);
+}
+#[test]
+fn command_byte_repeated_reads_special_clear_and_refusals() {
+    let mut m = model(Peer::Shared(vec![proximity()]));
+    let mut h = TestHost::default();
+    init(&mut m, &mut h);
+    // Repeated byte (type 0b00): both reads return the status register.
+    send(&mut m, &mut h, 0x39, &[0x93]);
+    assert_eq!(receive(&mut m, &mut h, 0x39, 2), [0x20, 0x20]);
+    // Special function 0xe5 clears only the declared status bit.
+    send(&mut m, &mut h, 0x39, &[0xe5]);
+    send(&mut m, &mut h, 0x39, &[0xb3]);
+    assert_eq!(receive(&mut m, &mut h, 0x39, 1), [0]);
+    // Writes through an auto-increment command store each register in turn.
+    send(&mut m, &mut h, 0x39, &[0xa0, 0x25]);
+    let Peer::Shared(chips) = &m.state.transport.peer else {
+        unreachable!()
+    };
+    assert_eq!(chips[0].registers[&0], 0x25);
+    // A byte without the command bit, a reserved type, an undeclared special
+    // function or register refuses before submission.
+    for bad in [0x13u8, 0xc0, 0xe6, 0xa1] {
+        byte(&mut m, &mut h, 0x39 << 1, 0x52);
+        write(&mut m, &mut h, 16, bad.into());
+        let saved = m.save();
+        let mut cx = Cx::new(&mut h, 3, 0xabcdef, 4);
+        m.write(&mut cx, BASE + 4, 1, 0x12);
+        assert!(cx.refusal().is_some(), "{bad:#x}");
+        assert_eq!(m.save(), saved);
+        write(&mut m, &mut h, 4, 0x42);
+        complete(&mut m, &mut h);
+    }
+}
+#[test]
+fn register_input_changes_a_declared_cell_of_the_addressed_chip() {
+    let mut m = model(shared());
+    let mut h = TestHost::default();
+    init(&mut m, &mut h);
+    assert_eq!(m.set_register_input(0x39, 0x18, 0x90), Ok(true));
+    assert_eq!(m.set_register_input(0x39, 0x19, 0x03), Ok(true));
+    assert_eq!(m.set_register_input(0x40, 0x18, 1), Ok(false));
+    assert!(m.set_register_input(0x39, 0x1a, 1).is_err());
+    send(&mut m, &mut h, 0x39, &[0xb8]);
+    assert_eq!(receive(&mut m, &mut h, 0x39, 2), [0x90, 0x03]);
+    let mut single = model(peer());
+    assert_eq!(single.set_register_input(0x30, 0x11, 7), Ok(true));
+    assert_eq!(single.set_register_input(0x39, 0x11, 7), Ok(false));
+}
+#[test]
+fn shared_bus_and_command_byte_declarations_are_validated() {
+    let profile = model(peer()).profile.clone();
+    let make = |peer| ByteI2c::new(BASE, 17, profile.clone(), peer);
+    assert!(make(Peer::Shared(vec![])).is_err());
+    assert!(make(Peer::Shared(vec![gauge(), gauge()])).is_err());
+    let mut wide = proximity();
+    wide.address_bytes = AddressBytes::Two;
+    assert!(make(Peer::Shared(vec![wide])).is_err());
+    let mut undeclared = proximity();
+    undeclared.command_byte = Some(CommandByte {
+        clears: vec![(0xe5, 0x14, 0x20)],
+    });
+    assert!(make(Peer::Register(undeclared)).is_err());
+    let mut not_special = proximity();
+    not_special.command_byte = Some(CommandByte {
+        clears: vec![(0xa5, 0x13, 0x20)],
+    });
+    assert!(make(Peer::Register(not_special)).is_err());
+    assert!(make(Peer::Register(proximity())).is_ok());
+    // A one-chip bus keeps its factory form; a shared bus binds its own.
+    assert_eq!(
+        serde_json::to_value(peer()).unwrap(),
+        serde_json::json!({"Register": {"address": 48, "registers": {"16": 165, "17": 182}}})
+    );
+    let shared_checkpoint = model(shared()).checkpoint().unwrap();
+    assert!(
+        model(Peer::Shared(vec![proximity(), gauge()]))
+            .validate_checkpoint(&shared_checkpoint)
+            .is_err()
+    );
+    assert!(
+        model(shared())
+            .validate_checkpoint(&shared_checkpoint)
+            .is_ok()
+    );
 }

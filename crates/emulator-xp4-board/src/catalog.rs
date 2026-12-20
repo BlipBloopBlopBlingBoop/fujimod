@@ -390,35 +390,55 @@ impl Catalog {
                     let irq = block
                         .interrupt(None)
                         .ok_or_else(|| format!("{} has no interrupt line", block.id()))?;
-                    let peer = match (input["touch_chip"].as_object(), input["register_chip"].as_object()) {
-                        (Some(_), Some(_)) => {
+                    let register_peer = |chip: &serde_json::Map<String, Value>| -> Result<Value, String> {
+                        let mut registers = serde_json::Map::new();
+                        for pair in chip["registers"].as_array().into_iter().flatten() {
+                            let register = pair[0].as_u64().ok_or_else(|| {
+                                format!("byte I2C bus {bus} register chip has a bad register")
+                            })?;
+                            if registers
+                                .insert(register.to_string(), pair[1].clone())
+                                .is_some()
+                            {
+                                return Err(format!(
+                                    "byte I2C bus {bus} register chip declares register {register:#x} twice"
+                                ));
+                            }
+                        }
+                        let mut peer = json!({"address": chip["address"], "registers": registers});
+                        if let Some(command) = chip.get("command_byte") {
+                            peer["command_byte"] = json!({"clears": command["clears"]});
+                        }
+                        Ok(peer)
+                    };
+                    let peer = match (
+                        input["touch_chip"].as_object(),
+                        input["register_chip"].as_object(),
+                        input["register_chips"].as_array(),
+                    ) {
+                        (Some(_), Some(_), _) | (Some(_), _, Some(_)) | (_, Some(_), Some(_)) => {
                             return Err(format!(
-                                "byte I2C bus {bus} declares both a touch chip and a register chip"
+                                "byte I2C bus {bus} declares more than one of touch_chip, register_chip and register_chips"
                             ));
                         }
-                        (Some(touch), None) => {
+                        (Some(touch), None, None) => {
                             let mut profile = touch.clone();
                             profile.remove("basis");
                             json!({"Touch": profile})
                         }
-                        (None, Some(chip)) => {
-                            let mut registers = serde_json::Map::new();
-                            for pair in chip["registers"].as_array().into_iter().flatten() {
-                                let register = pair[0].as_u64().ok_or_else(|| {
-                                    format!("byte I2C bus {bus} register chip has a bad register")
-                                })?;
-                                if registers
-                                    .insert(register.to_string(), pair[1].clone())
-                                    .is_some()
-                                {
-                                    return Err(format!(
-                                        "byte I2C bus {bus} register chip declares register {register:#x} twice"
-                                    ));
-                                }
-                            }
-                            json!({"Register": {"address": chip["address"], "registers": registers}})
+                        (None, Some(chip), None) => json!({"Register": register_peer(chip)?}),
+                        (None, None, Some(chips)) => {
+                            let chips = chips
+                                .iter()
+                                .map(|chip| {
+                                    chip.as_object()
+                                        .ok_or_else(|| format!("byte I2C bus {bus} has a bad register chip"))
+                                        .and_then(&register_peer)
+                                })
+                                .collect::<Result<Vec<_>, String>>()?;
+                            json!({"Shared": chips})
                         }
-                        (None, None) => json!("Empty"),
+                        (None, None, None) => json!("Empty"),
                     };
                     Ok(json!({
                         "base": block.base(),
@@ -1549,27 +1569,48 @@ mod tests {
     }
 
     #[test]
-    fn declared_register_chip_becomes_a_register_peer() {
+    fn declared_register_chips_share_one_bus() {
         let catalog = Catalog::new(&ResolvedConfiguration::bundled("xs10-311").unwrap()).unwrap();
         let fields = catalog.body_fields().unwrap();
         let bus = &fields["byte_i2c"][0];
         assert_eq!(bus["base"], json!(0xfff3_e000u64));
-        assert_eq!(bus["peer"]["Register"]["address"], json!(0x36));
-        assert_eq!(bus["peer"]["Register"]["registers"]["4"], json!(0x47));
-        assert_eq!(bus["peer"]["Register"]["registers"]["5"], json!(0x33));
+        let chips = bus["peer"]["Shared"].as_array().unwrap();
+        assert_eq!(chips[0]["address"], json!(0x36));
+        assert_eq!(chips[0]["registers"]["4"], json!(0x47));
+        assert_eq!(chips[0]["registers"]["5"], json!(0x33));
+        assert!(chips[0].get("command_byte").is_none());
+        assert_eq!(chips[1]["address"], json!(0x39));
+        assert_eq!(
+            chips[1]["command_byte"]["clears"],
+            json!([[0xe5, 0x13, 0x20]])
+        );
         assert!(catalog.builds(catalog.block("byte-i2c-1").unwrap()));
 
         let mut both = Catalog::new(&ResolvedConfiguration::bundled("xs10-311").unwrap()).unwrap();
         both.board["byte_i2c_inputs"]["1"]["touch_chip"] =
             xt3().board["byte_i2c_inputs"]["2"]["touch_chip"].clone();
-        assert!(both.body_fields().unwrap_err().contains("both"));
+        assert!(both.body_fields().unwrap_err().contains("more than one"));
 
         let mut twice = Catalog::new(&ResolvedConfiguration::bundled("xs10-311").unwrap()).unwrap();
-        twice.board["byte_i2c_inputs"]["1"]["register_chip"]["registers"]
+        twice.board["byte_i2c_inputs"]["1"]["register_chips"][0]["registers"]
             .as_array_mut()
             .unwrap()
             .push(json!([4, 0]));
         assert!(twice.body_fields().unwrap_err().contains("twice"));
+    }
+
+    #[test]
+    fn a_single_register_chip_keeps_its_peer_form() {
+        let mut single =
+            Catalog::new(&ResolvedConfiguration::bundled("xs10-311").unwrap()).unwrap();
+        let bus = &mut single.board["byte_i2c_inputs"]["1"];
+        let gauge = bus["register_chips"][0].clone();
+        bus.as_object_mut().unwrap().remove("register_chips");
+        bus["register_chip"] = gauge;
+        let fields = single.body_fields().unwrap();
+        let peer = &fields["byte_i2c"][0]["peer"]["Register"];
+        assert_eq!(peer["address"], json!(0x36));
+        assert!(peer.get("command_byte").is_none());
     }
 
     fn xt3() -> Catalog {

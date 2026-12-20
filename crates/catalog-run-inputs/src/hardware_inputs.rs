@@ -360,7 +360,7 @@ pub struct Xt20TouchPanelInput {
     pub input_ready_irq: u64,
 }
 
-/// A byte I2C controller present on the body, with at most one peer on its bus.
+/// A byte I2C controller present on the body and the peers on its bus.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(deny_unknown_fields)]
@@ -375,6 +375,10 @@ pub struct ByteI2cInput {
     /// Register-file chip answering on this bus.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub register_chip: Option<RegisterChipInput>,
+    /// Register-file chips at distinct addresses sharing this bus, each answering its
+    /// own address. Declared instead of `touch_chip` and `register_chip`; at most eight.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub register_chips: Option<Vec<RegisterChipInput>>,
 }
 
 /// A chip with one-byte register addresses: the first byte of a write selects a register,
@@ -390,8 +394,24 @@ pub struct RegisterChipInput {
     pub address: u8,
     /// Register values at power-on, as register and value pairs.
     pub registers: Vec<(u8, u8)>,
+    /// The chip takes a command byte (TAOS/AMS light and proximity sensors) instead of a
+    /// plain register address: bit 7 set, bits 6:5 the transaction type (0 repeated byte,
+    /// 1 auto-increment, 3 special function) and bits 4:0 the register.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub command_byte: Option<CommandByteInput>,
     /// Declared basis.
     pub basis: String,
+}
+
+/// The special functions of a command-byte register chip.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(deny_unknown_fields)]
+#[cfg_attr(feature = "schema", schemars(rename = "ResetCommandByteInput"))]
+pub struct CommandByteInput {
+    /// Special-function command bytes, each with the register whose bits it clears and
+    /// those bits: command byte, register, bit mask.
+    pub clears: Vec<(u8, u8, u8)>,
 }
 
 /// A touch chip with 16-bit register addresses and an input-ready interrupt.

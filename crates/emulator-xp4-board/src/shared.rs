@@ -901,6 +901,40 @@ pub fn attach_power_supply(
     session.resources.register_power_supply(name, supply)
 }
 
+/// Change a declared register of the register-file chip at seven-bit `address`
+/// on whichever XP4 byte I2C bus carries it, mid-run, as the chip's own
+/// sensing would (a proximity sample, a status bit). The firmware sees the
+/// value only through its normal bus transfers. An address no bus declares,
+/// or an undeclared register, refuses.
+pub fn set_byte_i2c_register(
+    session: &mut fujimod_emulator_session::Session,
+    address: u8,
+    register: u16,
+    value: u8,
+) -> Result<(), String> {
+    let mut buses: Vec<usize> = session
+        .nodes
+        .iter()
+        .filter(|(name, _)| name.starts_with("byte-i2c"))
+        .map(|(_, &id)| id)
+        .collect();
+    buses.sort_unstable();
+    buses.dedup();
+    for node in buses {
+        let moved = session
+            .board
+            .with_device_inputs::<fujimod_emulator_xp4_io::i2c::ByteI2c, _>(node, |i2c, _| {
+                i2c.set_register_input(address, register, value)
+            })?;
+        if moved {
+            return Ok(());
+        }
+    }
+    Err(format!(
+        "No XP4 byte I2C bus declares a register chip at {address:#x}"
+    ))
+}
+
 /// Completed NOR contents, without controller or processor state.
 pub fn nor_medium(session: &fujimod_emulator_session::Session) -> Result<Vec<u8>, String> {
     session

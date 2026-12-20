@@ -182,6 +182,13 @@ class emulator:
             present: bool,
             protected: bool,
         ) -> None: ...
+        def byte_i2c_register_input(
+            self,
+            /,
+            address: SupportsIndex,
+            register: SupportsIndex,
+            value: SupportsIndex,
+        ) -> None: ...
         def card_medium(self, /, name: str) -> emulator.CardMedium: ...
         def card_read(
             self,

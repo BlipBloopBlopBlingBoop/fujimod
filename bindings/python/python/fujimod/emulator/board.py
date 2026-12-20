@@ -1230,6 +1230,16 @@ class Session:
         """Notify a device after a caller-owned external input changes."""
         self._native_board().inputs_changed(self._node(node))
 
+    def byte_i2c_register_input(self, address: int, register: int, value: int) -> None:
+        """Change a declared register of the register-file chip at seven-bit
+        `address` on an X-Processor 4 byte I2C bus, as the chip's own sensing
+        would; firmware sees it only through its normal I2C transactions."""
+        self._native_board().byte_i2c_register_input(
+            self._byte(address, "address"),
+            self._byte(register, "register"),
+            self._byte(value, "value"),
+        )
+
     def gpio_input(self, name: str, port: int, pin: int, high: bool) -> None:
         """Drive one externally owned GPIO input pad."""
         self._native_board().gpio_input(
