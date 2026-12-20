@@ -1451,6 +1451,30 @@ fn the_lens_data_focus_sensitivity_makes_a_depth_of_focus_a_short_distance() {
 }
 
 #[test]
+fn the_lens_data_distance_table_falls_to_the_closest_focus_at_every_zoom_step() {
+    for name in ["xf18-55", "prime", "xf23"] {
+        let spec = Spec::preset(name).unwrap();
+        let read = configuration(&spec);
+        let steps = u32::from(read(0x720f80));
+        let closest_mm = u32::from(spec.optics.closest_focus_cm) * 10;
+        for zoom in 0..steps {
+            let distances: Vec<u16> = (0..19)
+                .map(|k| u16_at(&read, 0x72b100 + 38 * zoom + 2 * k))
+                .collect();
+            assert!(
+                distances.windows(2).all(|pair| pair[0] > pair[1]),
+                "{name} zoom {zoom}: {distances:?}"
+            );
+            let near = u32::from(distances[18]);
+            assert!(
+                near >= closest_mm && near < 65_535,
+                "{name} zoom {zoom}: {distances:?}"
+            );
+        }
+    }
+}
+
+#[test]
 fn every_preset_keeps_the_range_limit_table_clear_of_the_0x720989_table() {
     for name in ["xf18-55", "prime", "xf23"] {
         let spec = Spec::preset(name).unwrap();

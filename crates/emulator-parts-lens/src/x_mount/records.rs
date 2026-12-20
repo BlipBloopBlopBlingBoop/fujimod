@@ -321,7 +321,6 @@ impl GeneratedIdentity<'_> {
         put(0x7215a6, &le(&[fastest, fastest]));
         put(0x721213, &[steps as u8]);
         put(0x722640, &le(&[1000]));
-        put(0x722643, &le(&vec![(span / 20).max(1) as u16; steps]));
         let near_units = f64::from(offsets[2].max(1));
         let closest_mm = f64::from(self.closest_cm) * 10.;
         let curve: Vec<u16> = zoom
@@ -336,6 +335,28 @@ impl GeneratedIdentity<'_> {
             })
             .collect();
         put(0x731b00, &le(&curve));
+        let step = (span / 20).max(1);
+        put(0x722643, &le(&vec![step as u16; steps]));
+        // The focus distance table the X-Processor 4 bodies build their
+        // distance-to-position rows from: per zoom step, 19 subject distances
+        // in millimeters, one for each focus position step * k (k = 1..19),
+        // after the infinity point at position 0. The focus extension of a
+        // thin lens, f^2 / (d - f), is taken as proportional to the position,
+        // reaching the closest focus at the last point, so the distances fall
+        // from the far end to the closest focus at every focal length.
+        let distances: Vec<u16> = zoom
+            .iter()
+            .flat_map(|(focal, _)| {
+                let f = f64::from(*focal) / 10.;
+                let near = closest_mm.max(2. * f);
+                (1..=19u32).map(move |k| {
+                    (f + (near - f) * 19. / f64::from(k))
+                        .round()
+                        .clamp(1., 65_534.) as u16
+                })
+            })
+            .collect();
+        put(0x72b100, &le(&distances));
         let grid: Vec<u16> = (1..=6u32).map(|k| (span * k / 6) as u16).collect();
         put(0x72c000, &le(&grid.repeat(steps)));
         // The X-T5 requires the 0xaa55 marker at +0x47 of the first of the
