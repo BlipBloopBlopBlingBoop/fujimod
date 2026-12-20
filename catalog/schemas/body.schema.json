@@ -14693,6 +14693,10 @@
           "description": "Physical control id the host turns.",
           "type": "string"
         },
+        "increase_counts_down": {
+          "description": "Whether the dial's increase step counts the channel down; it counts up\nwhen absent.",
+          "type": "boolean"
+        },
         "phase_ticks": {
           "description": "Ticks between successive edges of one turn.",
           "format": "uint64",

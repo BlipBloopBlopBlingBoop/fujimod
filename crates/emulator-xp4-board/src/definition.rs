@@ -479,7 +479,8 @@ pub struct SensorExposure {
 }
 
 /// A command dial whose quadrature phases drive a countdown timer channel's
-/// count inputs, the host's name for it, and the time between its edges.
+/// count inputs, the host's name for it, the time between its edges, and
+/// whether its increase step counts the channel down.
 #[derive(Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct CountdownDial {
@@ -487,6 +488,8 @@ pub struct CountdownDial {
     pub channel: usize,
     pub phase_ticks: u64,
     pub rest_phase: u8,
+    #[serde(default)]
+    pub increase_counts_down: bool,
 }
 
 /// One command dial read as two ADC channels (phase bit 1 on the first): the

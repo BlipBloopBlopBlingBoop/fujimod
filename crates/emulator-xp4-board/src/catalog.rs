@@ -791,7 +791,8 @@ impl Catalog {
         }
         if let Some(dials) = board["countdown_dials"]["dials"].as_array() {
             out.insert("countdown_dials".into(), json!(dials.iter().map(|d| json!({"name": d["control"],
-                "channel": d["channel"], "phase_ticks": d["phase_ticks"], "rest_phase": d["rest_phase"]}))
+                "channel": d["channel"], "phase_ticks": d["phase_ticks"], "rest_phase": d["rest_phase"],
+                "increase_counts_down": d["increase_counts_down"].as_bool().unwrap_or(false)}))
                 .collect::<Vec<_>>()));
         }
         if let Some(dials) = board["adc_dials"]["dials"].as_array() {
@@ -1892,6 +1893,17 @@ mod tests {
         let xt3 = ResolvedConfiguration::bundled("xt3-511").unwrap();
         let fields = Catalog::new(&xt3).unwrap().body_fields().unwrap();
         assert!(fields.contains_key("countdown_dials") && !fields.contains_key("adc_dials"));
+        // The X-T3 dial poller posts the front dial's decrease key for a count
+        // up, so its increase step counts down.
+        assert_eq!(
+            fields["countdown_dials"],
+            json!([
+                {"name": "rear_command_dial", "channel": 2, "phase_ticks": 54000,
+                    "rest_phase": 0, "increase_counts_down": false},
+                {"name": "front_command_dial", "channel": 4, "phase_ticks": 54000,
+                    "rest_phase": 0, "increase_counts_down": true},
+            ])
+        );
     }
 
     /// The X-T3 waits on its lens ready pad through the X-T4's two lines: GIC 182

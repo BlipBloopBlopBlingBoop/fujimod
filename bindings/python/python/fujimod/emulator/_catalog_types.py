@@ -5894,6 +5894,7 @@ class ResetControlOverride(TypedDict, total=False):
 class ResetCountdownDial(TypedDict, total=False):
     channel: Required[int]
     control: Required[str]
+    increase_counts_down: NotRequired[bool]
     phase_ticks: Required[int]
     rest_phase: Required[int]
 

@@ -619,6 +619,10 @@ pub struct CountdownDial {
     pub phase_ticks: u64,
     /// Gray-code phase at rest (A in bit 1, B in bit 0).
     pub rest_phase: u8,
+    /// Whether the dial's increase step counts the channel down; it counts up
+    /// when absent.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub increase_counts_down: bool,
 }
 
 /// Frame period of the imaging pipeline: the frame sync, the statistics

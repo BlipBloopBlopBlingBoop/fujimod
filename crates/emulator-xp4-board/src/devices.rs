@@ -974,6 +974,7 @@ impl Devices {
                 channel: d.channel,
                 phase_ticks: d.phase_ticks,
                 rest_phase: d.rest_phase,
+                increase_counts_down: d.increase_counts_down,
             })
             .collect();
         let model = CountdownTimers::new(base, routes, &wiring)?;
