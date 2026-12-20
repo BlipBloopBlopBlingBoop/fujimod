@@ -55,7 +55,8 @@ or the current directory for inline or standard-input JSON.\n\n\
 picture_ev and picture_focus.\n\
 Run flags: --seconds N (guest time), --wall-seconds N (host time), --instruction-limit COUNT,\n\
 --status-every N (guest time), --output DIR, --screenshot PNG,\n\
---trace FILE [--trace-limit N] [--trace-skip N] (drop the first N instruction entries),\n\
+--trace FILE [--trace-limit N] [--trace-skip N] [--symbols FILE]\n\
+  (skip the first N instruction entries; name exact addresses from a symbols JSON file),\n\
 --load-snapshot FILE, --save-snapshot FILE, --save-nor FILE (XP4), --save-card FILE, --quantum N,\n\
 --mod MANIFEST...,\n\
 --patch FILE, --stub NAME@ADDR=VALUE..., --discovery, --cpu-backend unicorn|dynarmic,\n\
@@ -139,6 +140,7 @@ struct TraceFlags {
     path: String,
     limit: Option<usize>,
     skip: Option<u64>,
+    symbols: Option<String>,
 }
 
 /// The host-local flags of one run: its limits, outputs and debugging aids.
@@ -191,7 +193,7 @@ enum Command {
 }
 
 /// Flags that take a value; `--gui` and `--discovery` are switches.
-const VALUED: [&str; 29] = [
+const VALUED: [&str; 30] = [
     "--camera",
     "--actions",
     "--picture",
@@ -206,6 +208,7 @@ const VALUED: [&str; 29] = [
     "--trace",
     "--trace-limit",
     "--trace-skip",
+    "--symbols",
     "--load-snapshot",
     "--save-snapshot",
     "--save-nor",
@@ -348,11 +351,18 @@ fn parse_command(args: impl Iterator<Item = OsString>) -> Result<Option<Command>
         number("--trace-limit", take("--trace-limit"))?,
     )?;
     let trace_skip = number("--trace-skip", take("--trace-skip"))?;
-    run.trace = match (take("--trace"), trace_limit, trace_skip) {
-        (Some(path), limit, skip) => Some(TraceFlags { path, limit, skip }),
-        (None, Some(_), _) => return Err("--trace-limit requires --trace".into()),
-        (None, _, Some(_)) => return Err("--trace-skip requires --trace".into()),
-        (None, None, None) => None,
+    let symbols = take("--symbols");
+    run.trace = match (take("--trace"), trace_limit, trace_skip, symbols) {
+        (Some(path), limit, skip, symbols) => Some(TraceFlags {
+            path,
+            limit,
+            skip,
+            symbols,
+        }),
+        (None, Some(_), _, _) => return Err("--trace-limit requires --trace".into()),
+        (None, _, Some(_), _) => return Err("--trace-skip requires --trace".into()),
+        (None, _, _, Some(_)) => return Err("--symbols requires --trace".into()),
+        (None, None, None, None) => None,
     };
     run.output = take("--output");
     run.screenshot = take("--screenshot");
@@ -665,6 +675,7 @@ impl Boot {
             path: PathBuf::from(&trace.path),
             limit: trace.limit.unwrap_or(200_000),
             skip: trace.skip.unwrap_or(0),
+            symbols: self.path(&trace.symbols),
         })
     }
 
@@ -1856,6 +1867,8 @@ mod tests {
                 "trace.bin",
                 "--trace-limit",
                 "10",
+                "--symbols",
+                "symbols.json",
                 "--mod",
                 "a",
                 "--mod",
@@ -1879,6 +1892,7 @@ mod tests {
                 path: "trace.bin".into(),
                 limit: Some(10),
                 skip: None,
+                symbols: Some("symbols.json".into()),
             })
         );
         assert_eq!(boot.run.mods, ["a", "b"]);
@@ -1886,6 +1900,8 @@ mod tests {
         assert!(parse_command(args(&["boot", "--camera", "a", "--seconds", "-1"])).is_err());
         assert!(parse_command(args(&["boot", "--camera", "a", "--trace-limit", "3"])).is_err());
         assert!(parse_command(args(&["boot", "--camera", "a", "--trace-skip", "3"])).is_err());
+        assert!(parse_command(args(&["boot", "--camera", "a", "--symbols", "s.json"])).is_err());
+        assert!(parse_command(args(&["open", "--camera", "a", "--symbols", "s.json"])).is_err());
         assert!(
             parse_command(args(&[
                 "boot", "--camera", "a", "--output", "x", "--output", "y"

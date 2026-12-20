@@ -19,6 +19,7 @@ pub mod patch;
 #[cfg(feature = "xp5-loader")]
 mod png_writer;
 pub mod post_mortem;
+pub mod symbols;
 use fujimod_emulator_board_graph as graph;
 mod exr2;
 mod exr2_rom_handoff;
@@ -1392,6 +1393,8 @@ pub struct TraceOutput {
     pub limit: usize,
     /// Drop this many leading instruction entries before recording (tail traces).
     pub skip: u64,
+    /// Optional host-side symbol file naming exact instruction addresses.
+    pub symbols: Option<PathBuf>,
 }
 
 impl TraceOutput {
@@ -1406,11 +1409,43 @@ impl TraceOutput {
         &self,
         trace: fujimod_emulator::board::observation::PcTrace,
     ) -> Result<(), String> {
-        let entries = trace.take();
+        self.write_entries(trace.take())
+    }
+
+    /// Name and serialize PC entries after a run; separated from the trace
+    /// handle so the output shape can be checked without a board session.
+    pub fn write_entries(
+        &self,
+        entries: fujimod_emulator::board::observation::PcEntries,
+    ) -> Result<(), String> {
+        let symbols = symbols::Symbols::from_path(self.symbols.as_deref())?;
         let file = File::create(&self.path)
             .map_err(|error| format!("{}: {error}", self.path.display()))?;
         let mut writer = std::io::BufWriter::new(file);
-        serde_json::to_writer(&mut writer, &entries).map_err(|error| error.to_string())?;
+        if let Some(symbols) = symbols {
+            // Naming is presentation of the output file only; the entry type
+            // stays free of host-side symbol data.
+            let rows: Vec<serde_json::Value> = entries
+                .entries
+                .iter()
+                .map(|entry| {
+                    let mut value = serde_json::to_value(entry).unwrap_or(serde_json::Value::Null);
+                    if let (Some(name), Some(object)) =
+                        (symbols.exact(entry.pc), value.as_object_mut())
+                    {
+                        object.insert(
+                            "name".to_owned(),
+                            serde_json::Value::String(name.to_owned()),
+                        );
+                    }
+                    value
+                })
+                .collect();
+            let payload = serde_json::json!({ "entries": rows, "omitted": entries.omitted });
+            serde_json::to_writer(&mut writer, &payload).map_err(|error| error.to_string())?;
+        } else {
+            serde_json::to_writer(&mut writer, &entries).map_err(|error| error.to_string())?;
+        }
         std::io::Write::flush(&mut writer).map_err(|error| error.to_string())
     }
 }
