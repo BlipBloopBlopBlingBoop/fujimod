@@ -1610,11 +1610,18 @@ impl Board {
         self.session_mut()?.logic_input(name, high).map_err(error)
     }
     /// Change a declared register of the register-file chip at seven-bit
-    /// `address` on an X-Processor 4 byte I2C bus. Firmware sees the new value
-    /// only through its normal I2C transactions.
-    fn byte_i2c_register_input(&mut self, address: u8, register: u16, value: u8) -> PyResult<()> {
-        fujimod_emulator_xp4_board::shared::set_byte_i2c_register(
+    /// `address` on the X-Processor 4 byte I2C bus `name`. Firmware sees the
+    /// new value only through its normal I2C transactions.
+    fn byte_i2c_register_input(
+        &mut self,
+        name: &str,
+        address: u8,
+        register: u16,
+        value: u8,
+    ) -> PyResult<()> {
+        fujimod_emulator_xp4_board::shared::byte_i2c_register_input(
             self.session_mut()?,
+            name,
             address,
             register,
             value,

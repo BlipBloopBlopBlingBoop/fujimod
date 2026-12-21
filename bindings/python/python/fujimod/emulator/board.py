@@ -1230,13 +1230,19 @@ class Session:
         """Notify a device after a caller-owned external input changes."""
         self._native_board().inputs_changed(self._node(node))
 
-    def byte_i2c_register_input(self, address: int, register: int, value: int) -> None:
+    def byte_i2c_register_input(
+        self, name: str, address: int, register: int, value: int
+    ) -> None:
         """Change a declared register of the register-file chip at seven-bit
-        `address` on an X-Processor 4 byte I2C bus, as the chip's own sensing
-        would; firmware sees it only through its normal I2C transactions."""
+        `address` on the X-Processor 4 byte I2C bus node `name`, as the chip's
+        own sensing would; firmware sees it only through its normal I2C
+        transactions."""
+        if type(register) is not int or not 0 <= register <= 0xFFFF:
+            raise ValueError("register must be an unsigned 16-bit integer")
         self._native_board().byte_i2c_register_input(
+            self._node(name),
             self._byte(address, "address"),
-            self._byte(register, "register"),
+            register,
             self._byte(value, "value"),
         )
 

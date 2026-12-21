@@ -413,21 +413,19 @@ impl Catalog {
                     };
                     let peer = match (
                         input["touch_chip"].as_object(),
-                        input["register_chip"].as_object(),
                         input["register_chips"].as_array(),
                     ) {
-                        (Some(_), Some(_), _) | (Some(_), _, Some(_)) | (_, Some(_), Some(_)) => {
+                        (Some(_), Some(_)) => {
                             return Err(format!(
-                                "byte I2C bus {bus} declares more than one of touch_chip, register_chip and register_chips"
+                                "byte I2C bus {bus} declares both touch_chip and register_chips"
                             ));
                         }
-                        (Some(touch), None, None) => {
+                        (Some(touch), None) => {
                             let mut profile = touch.clone();
                             profile.remove("basis");
                             json!({"Touch": profile})
                         }
-                        (None, Some(chip), None) => json!({"Register": register_peer(chip)?}),
-                        (None, None, Some(chips)) => {
+                        (None, Some(chips)) => {
                             let chips = chips
                                 .iter()
                                 .map(|chip| {
@@ -436,9 +434,9 @@ impl Catalog {
                                         .and_then(register_peer)
                                 })
                                 .collect::<Result<Vec<_>, String>>()?;
-                            json!({"Shared": chips})
+                            json!({"Register": chips})
                         }
-                        (None, None, None) => json!("Empty"),
+                        (None, None) => json!("Empty"),
                     };
                     Ok(json!({
                         "base": block.base(),
@@ -1542,9 +1540,9 @@ mod tests {
         let gauge = &buses[0];
         assert_eq!(gauge["base"], json!(0xfff3_e000u64));
         assert_eq!(gauge["irq"], json!(66));
-        assert_eq!(gauge["peer"]["Register"]["address"], json!(0x36));
-        assert_eq!(gauge["peer"]["Register"]["registers"]["4"], json!(0x60));
-        assert_eq!(gauge["peer"]["Register"]["registers"]["5"], json!(0));
+        assert_eq!(gauge["peer"]["Register"][0]["address"], json!(0x36));
+        assert_eq!(gauge["peer"]["Register"][0]["registers"]["4"], json!(0x60));
+        assert_eq!(gauge["peer"]["Register"][0]["registers"]["5"], json!(0));
         assert_eq!(buses[1]["base"], json!(0xfff3_f000u64));
         assert_eq!(buses[1]["peer"]["Touch"]["address"], json!(85));
         assert!(catalog.builds(catalog.block("byte-i2c-1").unwrap()));
@@ -1574,7 +1572,7 @@ mod tests {
         let fields = catalog.body_fields().unwrap();
         let bus = &fields["byte_i2c"][0];
         assert_eq!(bus["base"], json!(0xfff3_e000u64));
-        let chips = bus["peer"]["Shared"].as_array().unwrap();
+        let chips = bus["peer"]["Register"].as_array().unwrap();
         assert_eq!(chips[0]["address"], json!(0x36));
         assert_eq!(chips[0]["registers"]["4"], json!(0x47));
         assert_eq!(chips[0]["registers"]["5"], json!(0x33));
@@ -1589,7 +1587,11 @@ mod tests {
         let mut both = Catalog::new(&ResolvedConfiguration::bundled("xs10-311").unwrap()).unwrap();
         both.board["byte_i2c_inputs"]["1"]["touch_chip"] =
             xt3().board["byte_i2c_inputs"]["2"]["touch_chip"].clone();
-        assert!(both.body_fields().unwrap_err().contains("more than one"));
+        assert!(
+            both.body_fields()
+                .unwrap_err()
+                .contains("both touch_chip and register_chips")
+        );
 
         let mut twice = Catalog::new(&ResolvedConfiguration::bundled("xs10-311").unwrap()).unwrap();
         twice.board["byte_i2c_inputs"]["1"]["register_chips"][0]["registers"]
@@ -1600,17 +1602,16 @@ mod tests {
     }
 
     #[test]
-    fn a_single_register_chip_keeps_its_peer_form() {
-        let mut single =
-            Catalog::new(&ResolvedConfiguration::bundled("xs10-311").unwrap()).unwrap();
-        let bus = &mut single.board["byte_i2c_inputs"]["1"];
-        let gauge = bus["register_chips"][0].clone();
-        bus.as_object_mut().unwrap().remove("register_chips");
-        bus["register_chip"] = gauge;
-        let fields = single.body_fields().unwrap();
-        let peer = &fields["byte_i2c"][0]["peer"]["Register"];
-        assert_eq!(peer["address"], json!(0x36));
-        assert!(peer.get("command_byte").is_none());
+    fn a_one_chip_bus_is_a_one_entry_register_list() {
+        let fields = xt3().body_fields().unwrap();
+        let buses = fields["byte_i2c"].as_array().unwrap();
+        let chips: Vec<_> = buses
+            .iter()
+            .filter_map(|bus| bus["peer"]["Register"].as_array())
+            .collect();
+        assert_eq!(chips.len(), 1);
+        assert_eq!(chips[0].len(), 1);
+        assert!(chips[0][0].get("command_byte").is_none());
     }
 
     fn xt3() -> Catalog {

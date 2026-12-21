@@ -902,37 +902,35 @@ pub fn attach_power_supply(
 }
 
 /// Change a declared register of the register-file chip at seven-bit `address`
-/// on whichever XP4 byte I2C bus carries it, mid-run, as the chip's own
-/// sensing would (a proximity sample, a status bit). The firmware sees the
-/// value only through its normal bus transfers. An address no bus declares,
-/// or an undeclared register, refuses.
-pub fn set_byte_i2c_register(
+/// on the XP4 byte I2C bus `node`, mid-run, as the chip's own sensing would (a
+/// proximity sample, a status bit). The firmware sees the value only through
+/// its normal bus transfers. A node that is not a byte I2C bus, an address the
+/// bus does not declare, or an undeclared register refuses.
+pub fn byte_i2c_register_input(
     session: &mut fujimod_emulator_session::Session,
+    node: &str,
     address: u8,
     register: u16,
     value: u8,
 ) -> Result<(), String> {
-    let mut buses: Vec<usize> = session
-        .nodes
-        .iter()
-        .filter(|(name, _)| name.starts_with("byte-i2c"))
-        .map(|(_, &id)| id)
-        .collect();
-    buses.sort_unstable();
-    buses.dedup();
-    for node in buses {
-        let moved = session
-            .board
-            .with_device_inputs::<fujimod_emulator_xp4_io::i2c::ByteI2c, _>(node, |i2c, _| {
-                i2c.set_register_input(address, register, value)
-            })?;
-        if moved {
-            return Ok(());
-        }
+    use fujimod_emulator_xp4_io::i2c::ByteI2c;
+    let id = session.node(node)?;
+    session
+        .board
+        .with_device::<ByteI2c, _>(id, |_| ())
+        .map_err(|_| format!("session node {node} is not an XP4 byte I2C bus"))?;
+    let moved = session
+        .board
+        .with_device_inputs::<ByteI2c, _>(id, |i2c, _| {
+            i2c.set_register_input(address, register, value)
+        })?;
+    if moved {
+        Ok(())
+    } else {
+        Err(format!(
+            "byte I2C bus {node} declares no register chip at {address:#x}"
+        ))
     }
-    Err(format!(
-        "No XP4 byte I2C bus declares a register chip at {address:#x}"
-    ))
 }
 
 /// Completed NOR contents, without controller or processor state.

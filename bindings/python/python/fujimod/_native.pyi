@@ -185,6 +185,7 @@ class emulator:
         def byte_i2c_register_input(
             self,
             /,
+            name: str,
             address: SupportsIndex,
             register: SupportsIndex,
             value: SupportsIndex,

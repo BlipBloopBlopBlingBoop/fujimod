@@ -974,19 +974,8 @@
           "description": "Declared basis.",
           "type": "string"
         },
-        "register_chip": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/ResetRegisterChipInput"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "description": "Register-file chip answering on this bus."
-        },
         "register_chips": {
-          "description": "Register-file chips at distinct addresses sharing this bus, each answering its\nown address. Declared instead of `touch_chip` and `register_chip`; at most eight.",
+          "description": "Register-file chips on this bus, one to eight at distinct addresses, each answering\nits own address. A bus with one chip lists one.",
           "items": {
             "$ref": "#/$defs/ResetRegisterChipInput"
           },
@@ -1004,7 +993,7 @@
               "type": "null"
             }
           ],
-          "description": "Touch chip answering on this bus. At most one of `touch_chip` and `register_chip` is\ndeclared; the bus has no peer when both are absent."
+          "description": "Touch chip answering on this bus. At most one of `touch_chip` and `register_chips` is\ndeclared; the bus has no peer when both are absent."
         }
       },
       "required": [

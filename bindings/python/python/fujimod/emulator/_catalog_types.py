@@ -5852,7 +5852,6 @@ class ResetBatteryGauge(TypedDict, total=False):
 
 class ResetByteI2cInput(TypedDict, total=False):
     basis: Required[str]
-    register_chip: NotRequired[ResetRegisterChipInput | None]
     register_chips: NotRequired[list[ResetRegisterChipInput] | None]
     touch_chip: NotRequired[ResetTouchChipInput | None]
 

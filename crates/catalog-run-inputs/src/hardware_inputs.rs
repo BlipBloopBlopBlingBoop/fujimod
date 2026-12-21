@@ -368,15 +368,12 @@ pub struct Xt20TouchPanelInput {
 pub struct ByteI2cInput {
     /// Declared basis.
     pub basis: String,
-    /// Touch chip answering on this bus. At most one of `touch_chip` and `register_chip` is
+    /// Touch chip answering on this bus. At most one of `touch_chip` and `register_chips` is
     /// declared; the bus has no peer when both are absent.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub touch_chip: Option<TouchChipInput>,
-    /// Register-file chip answering on this bus.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub register_chip: Option<RegisterChipInput>,
-    /// Register-file chips at distinct addresses sharing this bus, each answering its
-    /// own address. Declared instead of `touch_chip` and `register_chip`; at most eight.
+    /// Register-file chips on this bus, one to eight at distinct addresses, each answering
+    /// its own address. A bus with one chip lists one.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub register_chips: Option<Vec<RegisterChipInput>>,
 }
