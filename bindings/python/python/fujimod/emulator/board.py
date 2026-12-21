@@ -1069,6 +1069,26 @@ def make_board(
     return Board(definition, assets)
 
 
+def xp4_byte_i2c_definition(
+    soc: Mapping[str, object], board: Mapping[str, object]
+) -> list[dict[str, object]]:
+    """An XP4 definition's ``byte_i2c`` controllers, as FujiMod's XP4 catalog builds them.
+
+    ``soc`` is the processor record (its ``blocks``) and ``board`` the body's board with its
+    ``block_overrides`` and ``byte_i2c_inputs``; both are JSON values. The list is empty when the
+    board declares no byte I2C inputs. A bus whose ``byte-i2c-<bus>`` block is missing or is no
+    byte I2C controller, a bus with both a touch chip and register chips, or a register declared
+    twice raises ``NativeError``; the board refuses a register bus without one to eight valid
+    chips at distinct addresses when it is built.
+    """
+    result = json.loads(
+        _native.xp4_byte_i2c_definition(json.dumps(soc), json.dumps(board))
+    )
+    if not isinstance(result, list):
+        raise TypeError("Native JSON result must be a list")
+    return [_json_object(row) for row in result]
+
+
 class NativeBoardOwner(Protocol):
     """Any board object that owns one native emulator board."""
 

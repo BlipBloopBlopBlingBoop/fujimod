@@ -51,6 +51,8 @@ class emulator:
         ticks_per_second: SupportsIndex = 12_000_000,
     ) -> str: ...
     @staticmethod
+    def xp4_byte_i2c_definition(soc: str, board: str) -> str: ...
+    @staticmethod
     def xpp_definition(
         configuration_id: str,
         registers: str,

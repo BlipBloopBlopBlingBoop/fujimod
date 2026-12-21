@@ -53,6 +53,143 @@ impl<'a> Block<'a> {
     }
 }
 
+/// Each processor block with the device the body selects for it: the processor's own, or the
+/// one a `block_overrides` row of the board names.
+fn selected_rows(soc: &Value, board: &Value) -> Result<Vec<(Value, Value)>, String> {
+    let mut replacements = Map::new();
+    for row in board["block_overrides"].as_array().into_iter().flatten() {
+        let id = row["block_id"]
+            .as_str()
+            .ok_or("a block override names no block")?;
+        replacements.insert(id.into(), row["device"].clone());
+    }
+    let blocks = soc["blocks"]
+        .as_array()
+        .ok_or("the processor record has no blocks")?;
+    for id in replacements.keys() {
+        if !blocks.iter().any(|row| row["id"] == id.as_str()) {
+            return Err(format!(
+                "body override names an absent processor block: {id}"
+            ));
+        }
+    }
+    Ok(blocks
+        .iter()
+        .map(|row| {
+            let id = row["id"].as_str().unwrap_or_default();
+            let device = replacements
+                .get(id)
+                .cloned()
+                .unwrap_or_else(|| row["device"].clone());
+            (row.clone(), device)
+        })
+        .collect())
+}
+
+/// The one block of `rows` with `id`.
+fn find_block<'a>(rows: &'a [(Value, Value)], id: &str) -> Result<Block<'a>, String> {
+    let mut matches = rows
+        .iter()
+        .map(|(raw, device)| Block { raw, device })
+        .filter(|b| b.id() == id);
+    match (matches.next(), matches.next()) {
+        (Some(block), None) => Ok(block),
+        _ => Err(format!(
+            "the processor must declare block {id} exactly once"
+        )),
+    }
+}
+
+/// The board definition's byte I2C controllers for a processor record and a body's board: each
+/// bus of the board's `byte_i2c_inputs` on its `byte-i2c-<bus>` block (with the board's
+/// `block_overrides`) and the bus's declared peer. Empty when the board declares no byte I2C
+/// inputs. These are the entries [`Catalog::body_fields`] gives as `byte_i2c`.
+pub fn byte_i2c_definition(soc: &Value, board: &Value) -> Result<Vec<Value>, String> {
+    let Some(buses) = board["byte_i2c_inputs"].as_object() else {
+        return Ok(Vec::new());
+    };
+    let rows = selected_rows(soc, board)?;
+    byte_i2c_controllers(|id| find_block(&rows, id), buses)
+}
+
+/// Each declared byte I2C bus's controller entry, its block found through `block`.
+fn byte_i2c_controllers<'a>(
+    block: impl Fn(&str) -> Result<Block<'a>, String>,
+    buses: &Map<String, Value>,
+) -> Result<Vec<Value>, String> {
+    buses
+        .iter()
+        .map(|(bus, input)| {
+            let block = block(&format!("byte-i2c-{bus}"))?;
+            if block.device["model"] != "byte_i2c" {
+                return Err(format!("{} is not a byte I2C controller", block.id()));
+            }
+            let irq = block
+                .interrupt(None)
+                .ok_or_else(|| format!("{} has no interrupt line", block.id()))?;
+            let register_peer = |chip: &serde_json::Map<String, Value>| -> Result<Value, String> {
+                let mut registers = serde_json::Map::new();
+                for pair in chip["registers"].as_array().into_iter().flatten() {
+                    let register = pair[0].as_u64().ok_or_else(|| {
+                        format!("byte I2C bus {bus} register chip has a bad register")
+                    })?;
+                    if registers
+                        .insert(register.to_string(), pair[1].clone())
+                        .is_some()
+                    {
+                        return Err(format!(
+                            "byte I2C bus {bus} register chip declares register {register:#x} twice"
+                        ));
+                    }
+                }
+                let mut peer = json!({"address": chip["address"], "registers": registers});
+                if let Some(command) = chip.get("command_byte") {
+                    peer["command_byte"] = json!({"clears": command["clears"]});
+                }
+                Ok(peer)
+            };
+            let peer = match (
+                input["touch_chip"].as_object(),
+                input["register_chips"].as_array(),
+            ) {
+                (Some(_), Some(_)) => {
+                    return Err(format!(
+                        "byte I2C bus {bus} declares both touch_chip and register_chips"
+                    ));
+                }
+                (Some(touch), None) => {
+                    let mut profile = touch.clone();
+                    profile.remove("basis");
+                    json!({"Touch": profile})
+                }
+                (None, Some(chips)) => {
+                    let chips = chips
+                        .iter()
+                        .map(|chip| {
+                            chip.as_object()
+                                .ok_or_else(|| {
+                                    format!("byte I2C bus {bus} has a bad register chip")
+                                })
+                                .and_then(register_peer)
+                        })
+                        .collect::<Result<Vec<_>, String>>()?;
+                    json!({"Register": chips})
+                }
+                (None, None) => json!("Empty"),
+            };
+            Ok(json!({
+                "base": block.base(),
+                "irq": irq,
+                "profile": {
+                    "reset": {"ccr": 0, "adr": 0, "csr": 0, "fsr": 0},
+                    "byte_ticks": block.number("byte_ticks")?,
+                },
+                "peer": peer,
+            }))
+        })
+        .collect()
+}
+
 /// The processor's blocks, the body profile and the processor record.
 pub struct Catalog {
     soc: Value,
@@ -91,34 +228,7 @@ impl Catalog {
                 board.extend(reset.clone());
             }
         }
-        let mut replacements = Map::new();
-        for row in board["block_overrides"].as_array().into_iter().flatten() {
-            let id = row["block_id"]
-                .as_str()
-                .ok_or("a block override names no block")?;
-            replacements.insert(id.into(), row["device"].clone());
-        }
-        let blocks = soc["blocks"]
-            .as_array()
-            .ok_or("the processor record has no blocks")?;
-        for id in replacements.keys() {
-            if !blocks.iter().any(|row| row["id"] == id.as_str()) {
-                return Err(format!(
-                    "body override names an absent processor block: {id}"
-                ));
-            }
-        }
-        let rows: Vec<(Value, Value)> = blocks
-            .iter()
-            .map(|row| {
-                let id = row["id"].as_str().unwrap_or_default();
-                let device = replacements
-                    .get(id)
-                    .cloned()
-                    .unwrap_or_else(|| row["device"].clone());
-                (row.clone(), device)
-            })
-            .collect();
+        let rows = selected_rows(&soc, &board)?;
         let reference = fujimod_catalog::reference::ReferenceCatalog::bundled()?;
         let mut ips = Map::new();
         for (row, _) in &rows {
@@ -180,13 +290,7 @@ impl Catalog {
         self.with_device(model).into_iter().next()
     }
     pub fn block(&self, id: &str) -> Result<Block<'_>, String> {
-        let mut matches = self.blocks().filter(|b| b.id() == id);
-        match (matches.next(), matches.next()) {
-            (Some(block), None) => Ok(block),
-            _ => Err(format!(
-                "the processor must declare block {id} exactly once"
-            )),
-        }
+        find_block(&self.rows, id)
     }
     pub fn soc(&self) -> &Value {
         &self.soc
@@ -380,75 +484,7 @@ impl Catalog {
             out.insert("xpp_shutter".into(), Value::Object(wiring));
         }
         if let Some(buses) = board["byte_i2c_inputs"].as_object() {
-            let controllers = buses
-                .iter()
-                .map(|(bus, input)| {
-                    let block = self.block(&format!("byte-i2c-{bus}"))?;
-                    if block.device["model"] != "byte_i2c" {
-                        return Err(format!("{} is not a byte I2C controller", block.id()));
-                    }
-                    let irq = block
-                        .interrupt(None)
-                        .ok_or_else(|| format!("{} has no interrupt line", block.id()))?;
-                    let register_peer = |chip: &serde_json::Map<String, Value>| -> Result<Value, String> {
-                        let mut registers = serde_json::Map::new();
-                        for pair in chip["registers"].as_array().into_iter().flatten() {
-                            let register = pair[0].as_u64().ok_or_else(|| {
-                                format!("byte I2C bus {bus} register chip has a bad register")
-                            })?;
-                            if registers
-                                .insert(register.to_string(), pair[1].clone())
-                                .is_some()
-                            {
-                                return Err(format!(
-                                    "byte I2C bus {bus} register chip declares register {register:#x} twice"
-                                ));
-                            }
-                        }
-                        let mut peer = json!({"address": chip["address"], "registers": registers});
-                        if let Some(command) = chip.get("command_byte") {
-                            peer["command_byte"] = json!({"clears": command["clears"]});
-                        }
-                        Ok(peer)
-                    };
-                    let peer = match (
-                        input["touch_chip"].as_object(),
-                        input["register_chips"].as_array(),
-                    ) {
-                        (Some(_), Some(_)) => {
-                            return Err(format!(
-                                "byte I2C bus {bus} declares both touch_chip and register_chips"
-                            ));
-                        }
-                        (Some(touch), None) => {
-                            let mut profile = touch.clone();
-                            profile.remove("basis");
-                            json!({"Touch": profile})
-                        }
-                        (None, Some(chips)) => {
-                            let chips = chips
-                                .iter()
-                                .map(|chip| {
-                                    chip.as_object()
-                                        .ok_or_else(|| format!("byte I2C bus {bus} has a bad register chip"))
-                                        .and_then(register_peer)
-                                })
-                                .collect::<Result<Vec<_>, String>>()?;
-                            json!({"Register": chips})
-                        }
-                        (None, None) => json!("Empty"),
-                    };
-                    Ok(json!({
-                        "base": block.base(),
-                        "irq": irq,
-                        "profile": {
-                            "reset": {"ccr": 0, "adr": 0, "csr": 0, "fsr": 0},
-                            "byte_ticks": block.number("byte_ticks")?,
-                        },
-                        "peer": peer,
-                    }))
-                })
-                .collect::<Result<Vec<_>, String>>()?;
+            let controllers = byte_i2c_controllers(|id| self.block(id), buses)?;
             out.insert("byte_i2c".into(), json!(controllers));
         }
         if let Some(lens) = &self.xp4_lens_link {
@@ -1612,6 +1648,48 @@ mod tests {
         assert_eq!(chips.len(), 1);
         assert_eq!(chips[0].len(), 1);
         assert!(chips[0][0].get("command_byte").is_none());
+    }
+
+    #[test]
+    fn byte_i2c_definition_from_a_processor_and_a_board_is_the_catalog_s() {
+        for id in ["xt3-511", "xs10-311"] {
+            let catalog = Catalog::new(&ResolvedConfiguration::bundled(id).unwrap()).unwrap();
+            let fields = catalog.body_fields().unwrap();
+            assert_eq!(
+                json!(byte_i2c_definition(catalog.soc(), &catalog.board).unwrap()),
+                fields["byte_i2c"],
+                "{id}"
+            );
+        }
+    }
+
+    #[test]
+    fn byte_i2c_definition_reads_the_board_s_block_overrides() {
+        let catalog = xt3();
+        let mut board = catalog.board.clone();
+        let mut device = catalog.block("byte-i2c-1").unwrap().device.clone();
+        device["byte_ticks"] = json!(32);
+        board["block_overrides"] = json!([{"block_id": "byte-i2c-1", "device": device}]);
+        let buses = byte_i2c_definition(catalog.soc(), &board).unwrap();
+        assert_eq!(buses[0]["profile"]["byte_ticks"], json!(32));
+        assert_eq!(buses[1]["profile"]["byte_ticks"], json!(16));
+    }
+
+    #[test]
+    fn byte_i2c_definition_without_inputs_is_empty_and_an_undeclared_bus_is_refused() {
+        let catalog = xt3();
+        let mut board = catalog.board.clone();
+        board.as_object_mut().unwrap().remove("byte_i2c_inputs");
+        assert_eq!(
+            byte_i2c_definition(catalog.soc(), &board).unwrap(),
+            Vec::<Value>::new()
+        );
+        board["byte_i2c_inputs"] = json!({"7": {"basis": "no such channel"}});
+        assert!(
+            byte_i2c_definition(catalog.soc(), &board)
+                .unwrap_err()
+                .contains("byte-i2c-7")
+        );
     }
 
     fn xt3() -> Catalog {
