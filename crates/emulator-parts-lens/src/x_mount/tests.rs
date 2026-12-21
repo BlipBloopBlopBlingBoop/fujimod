@@ -1174,6 +1174,27 @@ fn aperture_setpoint_moves_the_index() {
 }
 
 #[test]
+fn a_zero_aperture_step_leaves_ready_high_until_the_drive() {
+    let mut port = started(&mut 0);
+    let mut time = 22 * MS;
+    request(&mut port, family::APERTURE_DRIVE, 6 << 6, &mut time).unwrap();
+    time += 20 * MS;
+    port.tick(time, pins());
+    assert!(port.ready_high());
+    request(&mut port, family::APERTURE_STEP, 0, &mut time).unwrap();
+    port.tick(time, pins());
+    assert!(port.ready_high(), "a zero step starts no operation");
+    assert_eq!(port.aperture(time), (6, 6));
+    time += 2 * MS;
+    request(&mut port, family::APERTURE_DRIVE, 0, &mut time).unwrap();
+    port.tick(time, pins());
+    assert!(
+        !port.ready_high(),
+        "the drive holds ready low while the iris moves"
+    );
+}
+
+#[test]
 fn state_request_echoes_and_holds_ready_low_for_one_operation() {
     let mut port = started(&mut 0);
     let mut time = 22 * MS;

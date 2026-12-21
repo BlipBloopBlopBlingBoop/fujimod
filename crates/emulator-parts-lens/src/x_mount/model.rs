@@ -708,8 +708,15 @@ impl Unit {
                 payload
             }
             APERTURE_STEP => {
-                let target = self.state.aperture.target as i32 + payload as i16 as i32;
-                self.move_aperture(now, target);
+                // A step of zero moves nothing and leaves ready alone. The
+                // X-T3 5.11 sends it just before the APERTURE_DRIVE of the
+                // same command (0x010b39ec) and takes the next ready rise as
+                // the drive's end, so a pulse of its own that ends before the
+                // drive word is read as the drive having finished.
+                if payload != 0 {
+                    let target = self.state.aperture.target as i32 + payload as i16 as i32;
+                    self.move_aperture(now, target);
+                }
                 payload
             }
             f if echo_write(f) => {
