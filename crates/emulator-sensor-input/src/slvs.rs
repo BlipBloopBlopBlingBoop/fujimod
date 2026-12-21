@@ -881,7 +881,10 @@ mod tests {
             host.now = now;
             receiver.advance(&mut Cx::new(&mut host, 0, 0, 0));
         }
-        assert_eq!(probe.read(&mut Cx::new(&mut host, 0, 0, 0), STATUS, 4), 0x100);
+        assert_eq!(
+            probe.read(&mut Cx::new(&mut host, 0, 0, 0), STATUS, 4),
+            0x100
+        );
         probe.write(&mut Cx::new(&mut host, 0, 0, 0), STATUS, 4, 0x100);
         // The firmware stops the link and puts the sensor in standby: the next frame is
         // timing-only, and the enabled buffer still completes it.
@@ -892,7 +895,10 @@ mod tests {
             receiver.advance(&mut Cx::new(&mut host, 0, 0, 0));
         }
         assert_eq!(sensor.0.lock().unwrap().frames[0], 1);
-        assert_eq!(probe.read(&mut Cx::new(&mut host, 0, 0, 0), STATUS, 4), 0x100);
+        assert_eq!(
+            probe.read(&mut Cx::new(&mut host, 0, 0, 0), STATUS, 4),
+            0x100
+        );
         probe.write(&mut Cx::new(&mut host, 0, 0, 0), STATUS, 4, 0x100);
         // Enables cleared just after a frame's start: that frame still completes, with the
         // enables it started with; the next one, which starts disabled, does not.
@@ -902,7 +908,10 @@ mod tests {
         probe.write(&mut Cx::new(&mut host, 0, 0, 0), 0x200004, 4, 0x100_0000);
         host.now = 3 * PERIOD + ACTIVE;
         receiver.advance(&mut Cx::new(&mut host, 0, 0, 0));
-        assert_eq!(probe.read(&mut Cx::new(&mut host, 0, 0, 0), STATUS, 4), 0x100);
+        assert_eq!(
+            probe.read(&mut Cx::new(&mut host, 0, 0, 0), STATUS, 4),
+            0x100
+        );
         probe.write(&mut Cx::new(&mut host, 0, 0, 0), STATUS, 4, 0x100);
         for now in [4 * PERIOD, 4 * PERIOD + ACTIVE] {
             host.now = now;

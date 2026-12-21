@@ -983,8 +983,7 @@ mod tests {
     #[test]
     fn with_frame_starts_the_run_bit_is_taken_at_each_source_frame_start() {
         // A source whose frames start at 20, 60, 100, ... and end at 50, 90, 130, ...
-        let ends: FrameSource =
-            std::sync::Arc::new(|after: u64| Some((after + 30) / 40 * 40 + 10));
+        let ends: FrameSource = std::sync::Arc::new(|after: u64| Some((after + 30) / 40 * 40 + 10));
         let starts: FrameStart =
             std::sync::Arc::new(|at: u64| (at >= 20).then(|| (at - 20) / 40 * 40 + 20));
         let (d, mut h) = setup(0x1000, 0x10030002);

@@ -171,7 +171,10 @@ impl InputBuffer {
     pub fn frame_start(&self) {
         let mut s = self.state.lock().unwrap();
         s.latched = if s.armed && s.reset_deadline.is_none() {
-            [s.r(4) & self.wiring.enables[0], s.r(8) & self.wiring.enables[1]]
+            [
+                s.r(4) & self.wiring.enables[0],
+                s.r(8) & self.wiring.enables[1],
+            ]
         } else {
             [0; 2]
         };
@@ -187,7 +190,7 @@ impl InputBuffer {
         let mut pending =
             (enabled[0] & self.wiring.causes[0]) | ((enabled[1] & self.wiring.causes[1]) << 16);
         for output in &self.wiring.outputs {
-            if enabled[output.enable_word as usize] & output.bit != 0 {
+            if enabled[output.enable_word] & output.bit != 0 {
                 let address = u64::from(s.r(output.low))
                     | (u64::from(s.r(output.high) & output.high_mask) << 32);
                 if address == 0 {
