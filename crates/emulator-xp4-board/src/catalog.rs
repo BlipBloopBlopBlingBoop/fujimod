@@ -433,7 +433,7 @@ impl Catalog {
                                 .map(|chip| {
                                     chip.as_object()
                                         .ok_or_else(|| format!("byte I2C bus {bus} has a bad register chip"))
-                                        .and_then(&register_peer)
+                                        .and_then(register_peer)
                                 })
                                 .collect::<Result<Vec<_>, String>>()?;
                             json!({"Shared": chips})
