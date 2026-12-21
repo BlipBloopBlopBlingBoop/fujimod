@@ -1659,6 +1659,37 @@ mod tests {
         }
     }
 
+    /// The XP4 engine at 0xfff6e000 (X-S10 3.11 driver 0x011d8924..0x011d9814)
+    /// starts with +0x040 bit 0, raises GIC 105 when done, is acknowledged by
+    /// writing 1 to +0x06c, and reads +0x000 bit 0 set when stopped.
+    #[test]
+    fn every_xp4_body_finishes_the_fff6e000_engine_jobs() {
+        const ENGINE: u64 = 0xfff6_e000;
+        for (id, resolved) in xp4_configurations() {
+            let catalog = Catalog::new(&resolved).unwrap();
+            let blocks = catalog.register_blocks().unwrap();
+            let engine = blocks
+                .iter()
+                .find(|b| b["base"] == ENGINE)
+                .unwrap_or_else(|| panic!("{id}: no register block at {ENGINE:#x}"));
+            assert_eq!(engine["size"], 0x1000, "{id}");
+            assert_eq!(engine["idle"], json!([[0, 1]]), "{id}");
+            assert_eq!(
+                engine["job"],
+                json!({"start": [0x40, 1], "status": [0x6c, 1], "stop": null,
+                       "irq": 105, "ticks": 900_000}),
+                "{id}"
+            );
+            let storage = catalog.register_storage().unwrap();
+            assert!(
+                !storage
+                    .iter()
+                    .any(|&(a, b)| a < ENGINE + 0x1000 && b > ENGINE),
+                "{id}"
+            );
+        }
+    }
+
     #[test]
     fn xp4_bodies_run_at_the_processor_rate_unless_they_declare_their_own() {
         for (id, resolved) in xp4_configurations() {
