@@ -37,12 +37,7 @@ fn output(name: &str) -> (PathBuf, PathBuf) {
 #[test]
 fn without_symbols_the_output_is_the_plain_entry_list() {
     let (path, _) = output("plain");
-    let trace = TraceOutput {
-        path: path.clone(),
-        limit: 10,
-        skip: 0,
-        symbols: None,
-    };
+    let trace = TraceOutput::new(path.clone(), 10, 0, None).unwrap();
     trace.write_entries(entries()).unwrap();
     let value: serde_json::Value = serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
     assert_eq!(value["omitted"], 7);
@@ -61,12 +56,7 @@ fn with_symbols_only_exact_pcs_get_a_name() {
         r#"{"symbols": {"1000": {"name": "start"}, "0X2000": {"name": "idle"}}}"#,
     )
     .unwrap();
-    let trace = TraceOutput {
-        path: path.clone(),
-        limit: 10,
-        skip: 0,
-        symbols: Some(symbols_path.clone()),
-    };
+    let trace = TraceOutput::new(path.clone(), 10, 0, Some(&symbols_path)).unwrap();
     trace.write_entries(entries()).unwrap();
     let value: serde_json::Value = serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
     assert_eq!(value["omitted"], 7);
@@ -82,15 +72,19 @@ fn with_symbols_only_exact_pcs_get_a_name() {
 }
 
 #[test]
-fn an_unreadable_symbol_file_fails_before_the_output_is_written() {
+fn an_unreadable_symbol_file_fails_before_the_run_starts() {
     let (path, symbols_path) = output("missing");
     let _ = std::fs::remove_file(&symbols_path);
-    let trace = TraceOutput {
-        path: path.clone(),
-        limit: 10,
-        skip: 0,
-        symbols: Some(symbols_path),
-    };
-    assert!(trace.write_entries(entries()).is_err());
+    // Construction is the check: no board, no instructions, no output file.
+    assert!(TraceOutput::new(path.clone(), 10, 0, Some(&symbols_path)).is_err());
     assert!(!path.exists());
+}
+
+#[test]
+fn a_malformed_symbol_file_fails_before_the_run_starts() {
+    let (path, symbols_path) = output("malformed");
+    std::fs::write(&symbols_path, r#"{"symbols": {"zz": {"name": "x"}}}"#).unwrap();
+    assert!(TraceOutput::new(path.clone(), 10, 0, Some(&symbols_path)).is_err());
+    assert!(!path.exists());
+    std::fs::remove_file(symbols_path).unwrap();
 }

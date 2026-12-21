@@ -670,13 +670,19 @@ impl Boot {
             .transpose()
     }
 
-    fn pc_trace(&self) -> Option<boot::TraceOutput> {
-        self.run.trace.as_ref().map(|trace| boot::TraceOutput {
-            path: PathBuf::from(&trace.path),
-            limit: trace.limit.unwrap_or(200_000),
-            skip: trace.skip.unwrap_or(0),
-            symbols: self.path(&trace.symbols),
-        })
+    fn pc_trace(&self) -> Result<Option<boot::TraceOutput>, String> {
+        self.run
+            .trace
+            .as_ref()
+            .map(|trace| {
+                boot::TraceOutput::new(
+                    PathBuf::from(&trace.path),
+                    trace.limit.unwrap_or(200_000),
+                    trace.skip.unwrap_or(0),
+                    self.path(&trace.symbols).as_deref(),
+                )
+            })
+            .transpose()
     }
 
     fn execution_policy(&self, exact_default: bool) -> ExecutionPolicy {
@@ -1020,7 +1026,7 @@ fn run_exr2(mut boot_options: Boot) -> Result<Outcome, String> {
     };
     let screenshot = boot_options.path(&run.screenshot);
     let limit = run.instruction_limit.unwrap_or(2_000_000_000);
-    let pc_trace = boot_options.pc_trace();
+    let pc_trace = boot_options.pc_trace()?;
     let cpu_backend = resolved.configuration.cpu_backend();
     let execution_policy =
         boot_options.execution_policy(pc_trace.is_some() || cpu_backend == RunCpuBackend::Dynarmic);
@@ -1171,7 +1177,7 @@ fn run_xp5(boot_options: Boot) -> Result<Outcome, String> {
     if boot_options.camera.nand_image.is_some() {
         return Err("camera.nand_image does not apply to XP5 runs".into());
     }
-    let pc_trace = boot_options.pc_trace();
+    let pc_trace = boot_options.pc_trace()?;
     let execution_policy = boot_options.execution_policy(pc_trace.is_some());
     let gpio = (!boot_options.actions.gpio.is_empty()).then(|| {
         boot_options
@@ -1338,7 +1344,7 @@ fn run_application(mut options: Boot) -> Result<Outcome, String> {
     } else {
         boot::host::parse_power_inputs(&options.actions.power.join(","))?
     });
-    let trace_output = options.pc_trace();
+    let trace_output = options.pc_trace()?;
     let cpu_backend = resolved.configuration.cpu_backend();
     let policy =
         options.execution_policy(trace_output.is_some() || cpu_backend == RunCpuBackend::Dynarmic);

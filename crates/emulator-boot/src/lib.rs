@@ -1393,11 +1393,28 @@ pub struct TraceOutput {
     pub limit: usize,
     /// Drop this many leading instruction entries before recording (tail traces).
     pub skip: u64,
-    /// Optional host-side symbol file naming exact instruction addresses.
-    pub symbols: Option<PathBuf>,
+    /// Host-side symbols naming exact instruction addresses, parsed up front.
+    pub symbols: Option<symbols::Symbols>,
 }
 
 impl TraceOutput {
+    /// Build the trace output, reading any symbol file now. A bad symbol file
+    /// fails here, before the boot starts, so a long run cannot end with no
+    /// trace file and no error until the end.
+    pub fn new(
+        path: PathBuf,
+        limit: usize,
+        skip: u64,
+        symbols: Option<&Path>,
+    ) -> Result<Self, String> {
+        Ok(Self {
+            path,
+            limit,
+            skip,
+            symbols: symbols::Symbols::from_path(symbols)?,
+        })
+    }
+
     pub fn begin(
         &self,
         session: &Session,
@@ -1418,11 +1435,10 @@ impl TraceOutput {
         &self,
         entries: fujimod_emulator::board::observation::PcEntries,
     ) -> Result<(), String> {
-        let symbols = symbols::Symbols::from_path(self.symbols.as_deref())?;
         let file = File::create(&self.path)
             .map_err(|error| format!("{}: {error}", self.path.display()))?;
         let mut writer = std::io::BufWriter::new(file);
-        if let Some(symbols) = symbols {
+        if let Some(symbols) = self.symbols.as_ref() {
             // Naming is presentation of the output file only; the entry type
             // stays free of host-side symbol data.
             let rows: Vec<serde_json::Value> = entries

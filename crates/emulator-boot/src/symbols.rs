@@ -53,10 +53,12 @@ impl Symbols {
         self.by_addr.get(&pc).map(String::as_str)
     }
 
+    #[cfg(test)]
     pub fn len(&self) -> usize {
         self.by_addr.len()
     }
 
+    #[cfg(test)]
     pub fn is_empty(&self) -> bool {
         self.by_addr.is_empty()
     }
