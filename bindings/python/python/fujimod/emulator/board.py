@@ -1075,8 +1075,11 @@ def xp4_byte_i2c_definition(
     """An XP4 definition's ``byte_i2c`` controllers, as FujiMod's XP4 catalog builds them.
 
     ``soc`` is the processor record (its ``blocks``) and ``board`` the body's board with its
-    ``block_overrides`` and ``byte_i2c_inputs``; both are JSON values. The list is empty when the
-    board declares no byte I2C inputs. A bus whose ``byte-i2c-<bus>`` block is missing or is no
+    ``block_overrides`` and ``byte_i2c_inputs``; both are JSON values. A body declares its
+    ``byte_i2c_inputs`` with the inputs it powers on with (the configuration preset's
+    ``power_on_inputs``, else the hardware's ``reset_inputs``), not in ``hardware.board``: merge
+    those inputs into the board first, or a bare ``hardware.board`` quietly gives an empty list.
+    The list is empty when the board declares no byte I2C inputs. A bus whose ``byte-i2c-<bus>`` block is missing or is no
     byte I2C controller, a bus with both a touch chip and register chips, or a register declared
     twice raises ``NativeError``; the board refuses a register bus without one to eight valid
     chips at distinct addresses when it is built.

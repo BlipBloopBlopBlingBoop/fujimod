@@ -103,7 +103,9 @@ fn find_block<'a>(rows: &'a [(Value, Value)], id: &str) -> Result<Block<'a>, Str
 /// The board definition's byte I2C controllers for a processor record and a body's board: each
 /// bus of the board's `byte_i2c_inputs` on its `byte-i2c-<bus>` block (with the board's
 /// `block_overrides`) and the bus's declared peer. Empty when the board declares no byte I2C
-/// inputs. These are the entries [`Catalog::body_fields`] gives as `byte_i2c`.
+/// inputs. A body declares its `byte_i2c_inputs` with its power-on or reset inputs, not in the
+/// hardware's board: callers merge those inputs into the board first. These are the entries
+/// [`Catalog::body_fields`] gives as `byte_i2c`.
 pub fn byte_i2c_definition(soc: &Value, board: &Value) -> Result<Vec<Value>, String> {
     let Some(buses) = board["byte_i2c_inputs"].as_object() else {
         return Ok(Vec::new());
