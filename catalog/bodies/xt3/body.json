@@ -129,9 +129,13 @@
         "luma": 128
       },
       "sensor_input": {
-        "basis": "X-T3 5.11 movie recording (cadence 0x422) sets its V_TIMING delay for one 1001/30000 s frame, 29.97 fps: 0x20a234c takes X = 33367 us from 0x20cea80 (1 x 1001 x 10^6 / 30000) and arms its timer 1330 us short of X. 1801800 ticks is that frame at 54 MHz. Other movie and live-view rates are not measured. The active time is not measured.",
+        "basis": "X-T3 5.11 movie recording (cadence 0x422) sets its V_TIMING delay for one 1001/30000 s frame, 29.97 fps: 0x20a234c takes X = 33367 us from 0x20cea80 (1 x 1001 x 10^6 / 30000) and arms its timer 1330 us short of X. 1801800 ticks is that frame at 54 MHz. Other movie and live-view rates are not measured. The active time is not measured. Pad 4.5 (logical pad 8) holds the read-out: in a slow live view such as power save, the AE task holds it high as a GPIO output (0x020cf9f0) after each end-of-frame callback (GIC 100, 0x0209c94c) and releases it (0x020cfa24) one frame before its frame count (0x020a1c24, 0x2e6c7cd) reaches its period. An end-of-frame line at every held frame restarts the count, so held frames end without it. The pad's role is inferred from that cycle, not measured.",
         "frame_active_ticks": 450450,
         "frame_period_ticks": 1801800,
+        "readout_hold": {
+          "pin": 5,
+          "port": 4
+        },
         "statistics_scene": {
           "black_level": 1024,
           "luma": 2048,

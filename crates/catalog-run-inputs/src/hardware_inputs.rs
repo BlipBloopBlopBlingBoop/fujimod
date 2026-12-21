@@ -839,6 +839,11 @@ pub struct SensorInput {
     pub frame_active_ticks: u64,
     /// Declared frame period ticks.
     pub frame_period_ticks: u64,
+    /// Output pad through which the firmware holds the sensor's read-out:
+    /// while it is a GPIO with its output latch high, frames end with no
+    /// end-of-frame timing line.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub readout_hold: Option<GpioPad>,
     /// Accept the sensor command block's single-read DMA descriptor.
     #[serde(default, skip_serializing_if = "is_false")]
     pub single_read_descriptor: bool,
@@ -2222,6 +2227,11 @@ mod tests {
         let sensor: SensorInput = serde_json::from_value(sensor_opt_in.clone()).unwrap();
         assert!(sensor.single_read_descriptor);
         assert_eq!(serde_json::to_value(sensor).unwrap(), sensor_opt_in);
+        let mut sensor_hold = sensor_opt_in;
+        sensor_hold["readout_hold"] = serde_json::json!({"port": 4, "pin": 5});
+        let sensor: SensorInput = serde_json::from_value(sensor_hold.clone()).unwrap();
+        assert_eq!(sensor.readout_hold, Some(GpioPad { pin: 5, port: 4 }));
+        assert_eq!(serde_json::to_value(sensor).unwrap(), sensor_hold);
 
         let dotlcd = |basis: &str, transfer_bytes, delay_ticks| Xp4DotLcd {
             basis: basis.into(),

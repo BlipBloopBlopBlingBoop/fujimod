@@ -30204,6 +30204,17 @@
           "minimum": 0,
           "type": "integer"
         },
+        "readout_hold": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ResetGpioPad"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Output pad through which the firmware holds the sensor's read-out:\nwhile it is a GPIO with its output latch high, frames end with no\nend-of-frame timing line."
+        },
         "single_read_descriptor": {
           "description": "Accept the sensor command block's single-read DMA descriptor.",
           "type": "boolean"

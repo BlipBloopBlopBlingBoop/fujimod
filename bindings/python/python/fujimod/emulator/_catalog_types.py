@@ -6249,6 +6249,7 @@ class ResetSensorInput(TypedDict, total=False):
     basis: Required[str]
     frame_active_ticks: Required[int]
     frame_period_ticks: Required[int]
+    readout_hold: NotRequired[ResetGpioPad | None]
     single_read_descriptor: NotRequired[bool]
     statistics_scene: Required[ResetStatisticsScene]
 

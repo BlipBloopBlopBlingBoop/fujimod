@@ -699,6 +699,13 @@ impl Catalog {
             if sensor["single_read_descriptor"] == true {
                 out.insert("sensor_single_read_descriptor".into(), json!(true));
             }
+            // The pad through which the firmware holds the sensor's read-out.
+            if let Some(pad) = sensor.get("readout_hold") {
+                out.insert(
+                    "imaging_readout_hold".into(),
+                    json!([pad["port"], pad["pin"]]),
+                );
+            }
             // The sensor pulses its frame start line at every frame start,
             // with no enable or status word.
             match lines(command, "frame-start").as_slice() {
@@ -2021,6 +2028,21 @@ mod tests {
                 fields.contains_key("imaging"),
                 "{id}"
             );
+        }
+    }
+
+    /// The X-T3 holds its sensor's read-out through pad 4.5; no other XP4
+    /// body declares a hold pad.
+    #[test]
+    fn xt3_holds_its_sensor_readout_through_pad_4_5() {
+        let fields = xt3().body_fields().unwrap();
+        assert_eq!(fields["imaging_readout_hold"], json!([4, 5]));
+        for (id, resolved) in xp4_configurations() {
+            if id.starts_with("xt3-") {
+                continue;
+            }
+            let fields = Catalog::new(&resolved).unwrap().body_fields().unwrap();
+            assert!(!fields.contains_key("imaging_readout_hold"), "{id}");
         }
     }
 
