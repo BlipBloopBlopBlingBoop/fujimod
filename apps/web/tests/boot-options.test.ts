@@ -1,6 +1,7 @@
 import { expect, test } from 'vite-plus/test';
 import type { PhysicalControls } from 'fujimod';
 import x70 from '../../../catalog/bodies/x70/controls.json';
+import x100v from '../../../catalog/bodies/x100v/controls.json';
 import xe5 from '../../../catalog/bodies/xe5/controls.json';
 import xm5 from '../../../catalog/bodies/xm5/controls.json';
 import xt10 from '../../../catalog/bodies/xt10/controls.json';
@@ -30,6 +31,13 @@ test('X-M5 boots from SD with Q and the front command dial pressed, USB unplugge
 
 test('X-E5 enters service mode with the focus stick up and the shutter fully pressed, USB connected', () => {
   expect(bootCombination(xe5 as PhysicalControls, 'service')).toEqual({
+    usb: true,
+    hold: [{ id: 'focus_stick.up' }, { id: 'shutter_button', stage: 'full' }],
+  });
+});
+
+test('X100V enters service mode with the focus stick up and the shutter fully pressed, USB connected', () => {
+  expect(bootCombination(x100v as PhysicalControls, 'service')).toEqual({
     usb: true,
     hold: [{ id: 'focus_stick.up' }, { id: 'shutter_button', stage: 'full' }],
   });
